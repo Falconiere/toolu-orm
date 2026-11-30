@@ -62,10 +62,11 @@ for pkg in "${PACKAGES[@]}"; do
     [[ -n $combo ]] && args+=(--features "$combo")
 
     printf '  %-26s ' "$label"
+    started=$SECONDS
     if log=$(cargo "${args[@]}" 2>&1); then
-      echo "ok"
+      printf 'ok (%ds)\n' "$((SECONDS - started))"
     else
-      echo "FAILED"
+      printf 'FAILED (%ds)\n' "$((SECONDS - started))"
       printf '%s\n' "$log" | sed 's/^/      /'
       failed+=("$pkg $label")
     fi

@@ -117,11 +117,26 @@ jobs:
       - name: Shared writes select each connection in a mixed-driver build
         run: cargo nextest run -p toolu-orm-query --features postgres,rusqlite,sqlite-vec --test portable_write_test
 
+      - name: Install ccache for the DuckDB build
+        working-directory: ${{ runner.temp }}
+        run: |
+          release=ccache-4.14.3-linux-x86_64-musl-static
+          curl -fsSL --retry 3 -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v4.14.3/$release.tar.gz"
+          echo 'e4583fd653b794a480b9915358679a75cdd7a7010dd865eaf4cbdc61e665a3f0  ccache.tar.gz' | sha256sum --check
+          tar -xzf ccache.tar.gz "$release/ccache"
+          echo "$RUNNER_TEMP/$release" >> "$GITHUB_PATH"
+
       # Compile all sixteen subsets, including Lance with each relational
       # shape, plus external consumers without local driver feature names.
       # Runtime Lance derive coverage lives in the lancedb-smoke job.
       - name: FromRow derive compiles on every driver combination
-        run: bash scripts/check-derive-matrix.sh
+        env:
+          CXX: ${{ github.workspace }}/scripts/duckdb-cxx.sh
+          CCACHE_DIR: ${{ runner.temp }}/duckdb-ccache
+        run: |
+          trap 'ccache --show-stats' EXIT
+          bash scripts/check-duckdb-ccache.sh
+          bash scripts/check-derive-matrix.sh
 
       # The derive matrix compiles only the derive, in two packages. It never
       # builds orm-connection or orm-query, which is how issue #124 shipped:
