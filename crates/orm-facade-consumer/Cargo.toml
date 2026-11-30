@@ -80,6 +80,10 @@ name = "facade_only_read_test"
 path = "tests/facade_only_read_test.rs"
 
 [[test]]
+name = "portable_l2_contract_test"
+path = "tests/portable_l2_contract_test.rs"
+
+[[test]]
 name = "facade_only_lance_from_row_test"
 path = "tests/facade_only_lance_from_row_test.rs"
 required-features = ["lancedb"]
