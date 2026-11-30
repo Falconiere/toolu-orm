@@ -12,8 +12,8 @@ saves a compile error.
 The first and last rows include a `PgTransaction`, and they are **two different types** — the
 connection crate's wrapper implements `DbConnection`, the query crate's
 implements `Executor`. The connection wrapper holds a deadpool transaction;
-the query wrapper holds a `tokio_postgres::Transaction`. Builders take the query
-crate's wrapper; functions accepting `DbConnection` take the connection crate's.
+the query wrapper holds a `tokio_postgres::Transaction`. Legacy builder calls
+take the query crate's wrapper; shared builder calls take `DbConnection`.
 
 `Executor` and the builders' legacy execution/fetch methods are available only when
 **exactly one** driver feature is enabled on `toolu-orm-query`. The connection

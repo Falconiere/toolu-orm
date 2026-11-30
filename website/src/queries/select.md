@@ -197,7 +197,7 @@ let any: bool   = UsersTable::select().filter(users::org_id.eq("org123")).exists
 [`FromRow`](../schema/row-mapping.md); `count` and `exists` are not, they render
 the count/exists form of the query.
 
-With no limit or a nonnegative limit, `fetch_one` and `fetch_optional` send the
+With no limit or a nonnegative limit, both legacy and shared first-row fetches send the
 bounded form of the query, so the database returns **at most one row** and at
 most one row is ever decoded —
 a match of ten thousand rows still costs one decode, and a row further down the

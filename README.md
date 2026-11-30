@@ -189,7 +189,8 @@ The Lance decoder reads integer, real, text, boolean, binary, and optional
 scalar fields by name through `LanceRow::get_typed`, including in mixed-driver
 builds. Missing columns and required NULL report the field and expected type.
 `execute_batch` can create tables that persist after reopening
-the catalog. Portable SELECT builders and migrations are separate work.
+the catalog. Shared SELECT reads use `fetch_all_on`, `fetch_one_on`, or
+`fetch_optional_on`; portable schema rendering and migrations remain separate work.
 The [derive scenario](docs/scenarios/from-row-derive.md) covers real Lance
 reads across every Lance-enabled feature subset that links one bundled SQLite. See the
 [connection scenario](docs/scenarios/lancedb-dbconnection.md) for the supported
