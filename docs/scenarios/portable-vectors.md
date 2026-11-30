@@ -24,7 +24,7 @@ The pinned DuckDB Rust binding refuses native Array/List parameters. The bound t
 
 NaN, either infinity, zero dimensions and mismatched lengths fail before a vector can become a `Value`. Decoding checks dimensions and finiteness again. SQLite rejects incomplete bytes; Lance only accepts finite non-NULL FLOAT elements in a fixed array, refusing lists, integer/double arrays and NULL elements. `Option<Vector<N>>` accepts a NULL cell. Required NULLs and typed Lance row failures retain column context. Database-specific dimension limits and a declaration inconsistent with database DDL are still database errors.
 
-A zero vector is valid for L2. L2 is the common metric in epic #145; this codec does not introduce a portable top-k API, equalize distance outputs, normalize vectors, or promise identical filtered/ANN rankings. Cosine and inner product remain backend-specific and outside the epic's portable contract. Backend-specific search functions and index limits still apply.
+A zero vector is valid for L2. L2 is the common metric in epic #145; this codec does not render or execute a portable top-k search, equalize distance outputs, normalize vectors, or promise identical filtered/ANN rankings. Cosine and inner product remain backend-specific and outside the epic's portable contract. Backend-specific search functions and index limits still apply.
 
 The [portable L2 top-k contract](portable-l2-top-k.md) now defines the checked
 request and result shape. Backend rendering and execution remain separate work.
