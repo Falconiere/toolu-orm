@@ -15,6 +15,8 @@
 pub mod db;
 #[path = "../fixtures/grouping_seed.rs"]
 pub mod seed;
+#[path = "../fixtures/grouping_queries.rs"]
+pub mod support;
 
 mod aggregates;
 mod counting;
@@ -22,4 +24,3 @@ mod distinct;
 mod grouped_reports;
 mod having;
 mod qualified;
-mod support;

@@ -7,7 +7,7 @@
 #   2. a test in a scenario binary (any binary named in a doc) is not documented.
 # It only lists tests (compiles, never runs them), so no database is needed.
 #
-# Lanes (must match CLAUDE.md / .github/workflows/ci.yml):
+# Lanes (must match AGENTS.md / .github/workflows/ci.yml):
 #   default       cargo nextest list --workspace
 #   postgres      cargo nextest list $PKGS --features postgres   (see PKGS below)
 #   libsql-only   cargo nextest list -p toolu-orm-query --features libsql

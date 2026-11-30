@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Fails when a Rust file is longer than the 250-line cap CLAUDE.md sets.
+# Fails when a Rust file is longer than the 250-line cap AGENTS.md sets.
 #
 # Scope: every *.rs file under crates/ — src/, tests/ (shared fixtures and the
 # trybuild inputs included), and build.rs. No path is exempt and there is no
 # ignore-comment: an escape hatch would be the rule going back to aspirational,
 # one level down.
 #
-# Why tests/ counts too. CLAUDE.md names src/ explicitly in the rules that mean
+# Why tests/ counts too. AGENTS.md names src/ explicitly in the rules that mean
 # src/ ("No .unwrap() ... in src/; Allowed in tests/"); the cap says "per file".
 # The repository already applies it there — tests/select_test/, tests/sql_test/
 # and tests/rusqlite_maintenance_test/ are all folder modules because one file

@@ -5,7 +5,7 @@
 | Lane | Command | Compiles |
 |---|---|---|
 | default | `cargo nextest run --workspace` | orm-core and orm-cli with libsql, orm-query with no driver (SQL-generation tests only), the `toolu-orm` facade with no driver |
-| postgres | The seven-package Postgres command in [the quality gate](../../CLAUDE.md#quality-gate) | orm-core postgres+libsql (the two-driver derive shape), orm-query postgres alone, every live-Postgres suite and the facade-only consumer |
+| postgres | The seven-package Postgres command in [the quality gate](../../AGENTS.md#quality-gate) | orm-core postgres+libsql (the two-driver derive shape), orm-query postgres alone, every live-Postgres suite and the facade-only consumer |
 | libsql-only | `cargo nextest run -p toolu-orm-query --features libsql` | orm-query's libsql executor, `run_transaction`, fetch methods |
 | rusqlite-only | `cargo nextest run -p toolu-orm-query --features rusqlite,sqlite-vec` and `-p toolu-orm-connection --features rusqlite,sqlite-vec` and `-p toolu-orm-cli --no-default-features --features rusqlite` | orm-query's sync rusqlite executor (raw + `RusqliteConnection`), live sqlite-vec, `DbConnectionBlocking`, and blocking migrate/status/baseline twins (see [Blocking connection](blocking-connection.md)) |
 | lancedb-smoke | `bash scripts/check-lancedb-smoke.sh`, `bash scripts/check-lancedb-missing-extension.sh`, and `bash scripts/check-lancedb-feature.sh` | SHA-256 verified DuckDB v1.5.5 Lance extension on Ubuntu 24.04 `linux_amd64`, real temporary Lance datasets through the Rust probe and production connection, command-level failure on a missing extension, and optional feature wiring |

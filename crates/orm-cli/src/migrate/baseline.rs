@@ -35,7 +35,14 @@ pub async fn mark_applied(
   dialect: Dialect,
 ) -> Result<u32, MigrateError> {
   let journal = read_journal(migrations_dir)?;
+  let selected = named_entries(&journal, names)?;
+  record_all(conn, &selected, dialect).await
+}
 
+pub(super) fn named_entries<'a>(
+  journal: &'a Journal,
+  names: &[&str],
+) -> Result<Vec<(&'a str, &'a str)>, MigrateError> {
   let unknown: Vec<&str> = names
     .iter()
     .copied()
@@ -47,14 +54,14 @@ pub async fn mark_applied(
 
   // Iterating the journal rather than `names` records in journal order, so
   // `_migrations.id` order keeps matching it, and repeats collapse.
-  let selected: Vec<(&str, &str)> = journal
-    .entries
-    .iter()
-    .filter(|entry| names.contains(&entry.name.as_str()))
-    .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
-    .collect();
-
-  record_all(conn, &selected, dialect).await
+  Ok(
+    journal
+      .entries
+      .iter()
+      .filter(|entry| names.contains(&entry.name.as_str()))
+      .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
+      .collect(),
+  )
 }
 
 /// Records every journal entry up to and including `last_name` as applied,
@@ -75,24 +82,31 @@ pub async fn mark_applied_through(
   dialect: Dialect,
 ) -> Result<u32, MigrateError> {
   let journal = read_journal(migrations_dir)?;
+  let selected = entries_through(&journal, last_name)?;
+  record_all(conn, &selected, dialect).await
+}
 
+pub(super) fn entries_through<'a>(
+  journal: &'a Journal,
+  last_name: &str,
+) -> Result<Vec<(&'a str, &'a str)>, MigrateError> {
   let position = journal
     .entries
     .iter()
     .position(|entry| entry.name == last_name)
     .ok_or_else(|| MigrateError::NotInJournal(last_name.to_owned()))?;
 
-  let selected: Vec<(&str, &str)> = journal
-    .entries
-    .iter()
-    .take(position + 1)
-    .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
-    .collect();
-
-  record_all(conn, &selected, dialect).await
+  Ok(
+    journal
+      .entries
+      .iter()
+      .take(position + 1)
+      .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
+      .collect(),
+  )
 }
 
-fn read_journal(migrations_dir: &str) -> Result<Journal, MigrateError> {
+pub(super) fn read_journal(migrations_dir: &str) -> Result<Journal, MigrateError> {
   let journal_path = Path::new(migrations_dir).join("_journal.json");
   let journal_path_str = journal_path.to_str().ok_or_else(|| {
     MigrateError::ReadFile(format!("{} is not valid UTF-8", journal_path.display()))

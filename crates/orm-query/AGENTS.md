@@ -33,5 +33,5 @@ Type-safe query builders for toolu-orm — Select, Insert, Update, Delete with f
 - `portable_execute.rs` — unconditional async shared-connection write execution
 
 ## References
-- Root CLAUDE.md (project-wide rules)
+- Root AGENTS.md (project-wide rules)
 - Root `Cargo.toml`, `clippy.toml` and `scripts/check-file-length.sh`

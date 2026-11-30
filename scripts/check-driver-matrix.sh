@@ -20,7 +20,7 @@
 # unchecked against a multi-driver orm-core. It covers orm-connection only:
 # orm-query's `select/executor_fetch/` still hand-writes `FromRow` in the
 # single-driver shape, which a consumer reaches only by giving orm-core a driver
-# it withholds from orm-query — something `CLAUDE.md` forbids and no manifest in
+# it withholds from orm-query — something `AGENTS.md` forbids and no manifest in
 # this repo produces.
 #
 # `toolu-orm-cli` skips the no-driver cell. Its migration runner decodes rows

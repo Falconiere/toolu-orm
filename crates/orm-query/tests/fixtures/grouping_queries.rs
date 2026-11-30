@@ -1,4 +1,4 @@
-//! The builders the rusqlite grouping scenarios share.
+//! Query builders shared by the three driver grouping suites.
 
 use toolu_orm_core::alias::TableRef;
 use toolu_orm_core::expr::Scalar;

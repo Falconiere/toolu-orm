@@ -8,15 +8,11 @@ readme.workspace = true
 description = "Connection adapters (libsql, rusqlite, Postgres, Lance) for toolu-orm"
 
 [dependencies]
-toolu-orm-core = { path = "../orm-core", version = "0.12.0", default-features = false, features = [] }
+toolu-orm-core = { path = "../orm-core", version = "0.12.0", default-features = false }
 async-trait.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
-# `rt` for spawn_blocking / JoinError (rusqlite_impl/), `time` for the libsql
-# retry backoff (libsql_impl.rs), `sync` for the rusqlite connection's
-# `Semaphore` admission gate (rusqlite_impl/connection.rs). Test-only features
-# are in dev-deps.
-tokio = { workspace = true, features = ["rt", "time", "sync"] }
+tokio = { workspace = true, optional = true }
 
 # Adds to the workspace entry's `core`; these four gate `build_synced_db`'s
 # `Builder::new_synced_database` and `Database::sync`. No other crate needs them.
@@ -33,8 +29,8 @@ toolu-orm-sqlite-vec-register = { path = "sqlite-vec-register", version = "0.12.
 
 [features]
 default = []
-libsql = ["dep:libsql", "toolu-orm-core/libsql"]
-rusqlite = ["dep:rusqlite", "toolu-orm-core/rusqlite"]
+libsql = ["dep:libsql", "toolu-orm-core/libsql", "dep:tokio", "tokio/time"]
+rusqlite = ["dep:rusqlite", "toolu-orm-core/rusqlite", "dep:tokio", "tokio/rt", "tokio/sync"]
 postgres = [
   "dep:tokio-postgres",
   "dep:deadpool-postgres",
@@ -44,7 +40,7 @@ postgres = [
   "dep:rustls-native-certs",
   "toolu-orm-core/postgres",
 ]
-lancedb = ["dep:duckdb", "toolu-orm-core/lancedb"]
+lancedb = ["dep:duckdb", "toolu-orm-core/lancedb", "dep:tokio", "tokio/rt", "tokio/sync"]
 # Statically linked sqlite-vec for live vec0 suites (register helper only;
 # SelectBuilder live KNN lives in orm-query's `sqlite-vec` feature).
 sqlite-vec = ["dep:toolu-orm-sqlite-vec-register"]
@@ -54,7 +50,7 @@ tempfile = "3.22"
 # `macros` for #[tokio::test]; `rt-multi-thread` for the multi_thread-flavor
 # test in tests/rusqlite_blocking_concurrency_test.rs and for the
 # examples/rusqlite_prepared_statement_bench.rs runtime.
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
 tokio-postgres = { workspace = true }
 libsql = { workspace = true }
 toolu-orm-macros = { path = "../orm-macros", default-features = false }
