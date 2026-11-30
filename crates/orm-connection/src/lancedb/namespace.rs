@@ -73,7 +73,7 @@ pub enum LanceNamespaceError {
 /// A DuckDB connection with one local Lance catalog selected for unqualified SQL.
 pub struct LanceNamespace {
   connection: Connection,
-  catalog: String,
+  pub(super) catalog: String,
 }
 
 impl LanceNamespace {

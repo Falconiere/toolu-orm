@@ -174,3 +174,27 @@ fn facade_schema_creates_and_reopens_real_lance_tables() -> Result<(), Box<dyn E
   std::fs::remove_dir_all(directory)?;
   Ok(())
 }
+
+#[test]
+fn facade_schema_creates_in_attached_catalog_after_use_changes() -> Result<(), Box<dyn Error>> {
+  let nonce = SystemTime::now()
+    .duration_since(SystemTime::UNIX_EPOCH)?
+    .as_nanos();
+  let directory =
+    std::env::temp_dir().join(format!("toolu-153-catalog-{}-{nonce}", std::process::id()));
+  std::fs::create_dir(&directory)?;
+  let extension =
+    std::env::var_os("LANCE_EXTENSION_PATH").ok_or("LANCE_EXTENSION_PATH required")?;
+  let namespace = LanceConnection::open(&extension)?.attach(&directory, "data")?;
+  namespace.connection().execute_batch("USE memory")?;
+  namespace.create_schema::<Items>()?;
+  assert!(namespace.list_tables()?.contains(&"items".to_owned()));
+  assert!(namespace
+    .connection()
+    .query_row("SELECT COUNT(*) FROM memory.main.items", [], |row| row
+      .get::<_, i64>(0))
+    .is_err());
+  drop(namespace);
+  std::fs::remove_dir_all(directory)?;
+  Ok(())
+}
