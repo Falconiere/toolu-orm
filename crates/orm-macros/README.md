@@ -7,7 +7,7 @@ Procedural macros for toolu-orm. Transforms annotated structs into full ORM enti
 | `#[table]` | Ordinary table metadata, typed columns and query factories |
 | `#[fts5_table]` | SQLite FTS5 metadata, typed columns and query factories |
 | `#[vec0_table]` | SQLite vec0 metadata, typed columns and query factories |
-| `#[derive(FromRow)]` | Positional row decoding for the drivers enabled on core |
+| `#[derive(FromRow)]` | Positional relational and named Lance row decoding for the drivers enabled on core |
 | `#[derive(ColumnEnum)]` | `EnumSchema` variant strings for TEXT/CHECK columns |
 | `#[derive(Relational)]` | Scalar-column metadata and JSON decoding for nested results |
 

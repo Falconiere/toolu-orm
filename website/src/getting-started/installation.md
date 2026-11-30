@@ -89,6 +89,7 @@ here, since those are direct dependencies.
 | `libsql` | [libsql](https://crates.io/crates/libsql) | async; local file, `:memory:`, or a Turso embedded replica |
 | `rusqlite` | [rusqlite](https://crates.io/crates/rusqlite) (bundled) | sync, wrapped in `spawn_blocking` |
 | `postgres` | [tokio-postgres](https://crates.io/crates/tokio-postgres) + [deadpool-postgres](https://crates.io/crates/deadpool-postgres) | async pool, rustls TLS |
+| `lancedb` | [duckdb](https://crates.io/crates/duckdb) (bundled) + caller-supplied Lance extension | attached local Lance catalog through async or blocking connection traits |
 
 On the facade, one feature drives every re-exported crate. Naming the crates
 directly means enabling the drivers on the crates whose driver APIs you use.
@@ -118,19 +119,21 @@ alone does not register the SQLite extension.
 
 ## `#[derive(FromRow)]` and the driver set
 
-The `FromRow` trait changes shape with the active driver set:
+The relational `FromRow` method shape changes with the active driver set:
 
-| Drivers on `toolu-orm-core` | Method the trait asks for |
+| Relational drivers on `toolu-orm-core` | Method the trait asks for |
 |---|---|
 | none | no row method; only `REQUIRED_COLUMNS` |
 | exactly one | `from_row(&Row)` |
 | two or more | one method per enabled driver: `from_pg_row`, `from_libsql_row`, `from_rusqlite_row` |
 
-The `none` case requires disabling `toolu-orm-core`'s default features and
-ensuring no dependency enables a driver on core.
+Enabling `lancedb` independently adds `from_lance_row(&LanceRow)` to every
+row shape, including the no-relational-driver shape. The `none` case requires
+disabling `toolu-orm-core`'s default features and ensuring no dependency
+enables a relational driver or `lancedb` on core.
 
-`#[derive(FromRow)]` follows that table, so it compiles on every combination
-including a single driver. See [Row mapping](../schema/row-mapping.md).
+`#[derive(FromRow)]` follows that table and Lance addition, so it compiles on
+all sixteen feature subsets. See [Row mapping](../schema/row-mapping.md).
 
 ## Toolchain
 
