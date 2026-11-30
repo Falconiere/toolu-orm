@@ -6,12 +6,13 @@ Core types and schema engine for toolu-orm. Provides column types, table definit
 
 - **Serialization:** serde + serde_json (schema snapshots, journals)
 - **Hashing:** sha2 (migration integrity)
-- **Database:** libsql, rusqlite and Postgres (feature-gated, optional)
+- **Database:** libsql, rusqlite, Postgres and LanceDB (feature-gated, optional)
 
 `libsql` is enabled by default. Disable default features when selecting another
-driver or using only schema/SQL generation. Multiple drivers can coexist on core;
-`FromRow` uses `from_row` with one driver and a method per driver with several.
-With no drivers it carries only `REQUIRED_COLUMNS`.
+driver or using only schema/SQL generation. Multiple relational drivers can coexist
+on core; `FromRow` uses `from_row` with one and a method per driver with several.
+`lancedb` independently adds `from_lance_row`; with neither a relational driver nor
+Lance enabled, the trait carries only `REQUIRED_COLUMNS`.
 
 ## Architecture
 

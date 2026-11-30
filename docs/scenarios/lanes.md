@@ -1,6 +1,6 @@
 # Lanes and revived suites
 
-**Why lanes exist.** `FromRow` changes shape with the driver features unified on orm-core (one driver: `from_row`; two or more: `from_pg_row` / `from_libsql_row` / `from_rusqlite_row`), and orm-query compiles its executor, transaction, and fetch code only when exactly one driver is active (`cfg_single_backend!`). Each test target has a lane satisfying its `required-features`; the Lance lane is temporarily manual.
+**Why lanes exist.** `FromRow` changes relational shape with the driver features unified on orm-core (one driver: `from_row`; two or more: `from_pg_row` / `from_libsql_row` / `from_rusqlite_row`), while `lancedb` independently adds `from_lance_row`. orm-query compiles its executor, transaction, and fetch code only when exactly one driver is active (`cfg_single_backend!`). Each test target has a lane satisfying its `required-features`; the Lance lane is temporarily manual.
 
 | Lane | Command | Compiles |
 |---|---|---|
@@ -18,12 +18,13 @@ manually. To restore CI coverage, set the repository Actions variable
 check on `main`.
 
 Between them the four ordinary-driver lanes give orm-core only four of the
-eight driver combinations — libsql, postgres+libsql, rusqlite and postgres —
-so the other four shapes of `FromRow` are never exercised by a lane. Two
-compile-only checks cover the gap:
+eight relational combinations — libsql, postgres+libsql, rusqlite and postgres
+— so the other four relational shapes of `FromRow` are never exercised by a
+lane. Two compile-only checks cover the gap:
 
 - `bash scripts/check-derive-matrix.sh` compiles `#[derive(FromRow)]` against all
-  eight (see [FromRow derive](from-row-derive.md)).
+  sixteen subsets, including Lance paired with every relational shape (see
+  [FromRow derive](from-row-derive.md)).
 - `bash scripts/check-driver-matrix.sh` compiles the driver-dependent *crates* —
   orm-connection, orm-query, orm-cli and the `toolu-orm` facade — against all
   eight (except orm-cli with no driver), plus six cases where orm-core carries

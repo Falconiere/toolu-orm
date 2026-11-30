@@ -84,8 +84,8 @@ cargo nextest run -p toolu-orm-connection --features rusqlite,sqlite-vec
 cargo clippy -p toolu-orm-cli --no-default-features --features rusqlite --all-targets -- -D warnings
 cargo nextest run -p toolu-orm-cli --no-default-features --features rusqlite
 
-# the four lanes above give orm-core only four of the eight driver
-# combinations; this compiles the FromRow derive against all eight
+# the four lanes above give orm-core only four relational shapes; this compiles
+# the FromRow derive against all sixteen feature subsets, including Lance
 bash scripts/check-derive-matrix.sh
 bash scripts/check-driver-matrix.sh
 bash scripts/check-scenario-docs.sh
