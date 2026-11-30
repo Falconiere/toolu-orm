@@ -54,6 +54,10 @@ ignores `strict`.
 definitions: it renders a native array type on Postgres and `TEXT` on SQLite.
 There is no `Array` marker or `#[table]` array syntax.
 
+For Lance, the [schema creation scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-schema-create.md)
+lists the types accepted by `LanceNamespace::create_schema` and their SQL
+representations.
+
 ### Virtual-table marker
 
 `Vector` is a separate marker for `#[vec0_table]`, not ordinary `#[table]`
@@ -101,6 +105,6 @@ helpers do not encode Postgres pgvector values.
 
 `#[column(not_null)]` sets an explicit schema constraint; an `Option<Marker>`
 field is not the way to declare nullability. Primary-key rules also affect
-nullability and differ by engine, so declare `not_null` when you need that
-guarantee on every backend. On the read side, map nullable values to `Option<T>`
-in your row struct (see [Row mapping](row-mapping.md)).
+nullability and differ by engine. SQLite and Postgres can enforce an explicit
+`not_null` declaration. Lance schema creation refuses it. On the read side,
+map nullable values to `Option<T>` in your row struct (see [Row mapping](row-mapping.md)).

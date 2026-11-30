@@ -1,15 +1,16 @@
 # Scenarios
 
-One page per feature scenario, each proven by tests that execute against real
-databases: in-memory libsql, in-memory rusqlite, and a live Postgres. Like
-drizzle, the goal is parity: a feature is done when it behaves the same on
-SQLite and Postgres, and each page shows both.
+Each page describes a feature scenario and names its tests. The runtime suites
+use in-memory libsql and rusqlite, live Postgres, or temporary local Lance
+directories. Portable scenarios compare behavior where their drivers support
+the feature.
 
 These pages are kept in sync with the test suites by
 `scripts/check-scenario-docs.sh` (run in CI and in the quality gate). It fails
 when a test listed in a page's `## Tests` table does not exist, or when a test
-in any binary named on these pages is missing from every page. Add or rename a
-test, update its page.
+in a documented binary is missing from every page for its relational or
+default lane. The manual Lance smoke runner checks Lance test inventories.
+When adding or renaming a test, update its page.
 
 | Scenario | What it proves |
 |---|---|
@@ -67,6 +68,7 @@ test, update its page.
 | [Rust DuckDB–Lance smoke probe](lancedb-rust-smoke.md) | Pinned Rust binding and Lance extension load, attach, insert, prepared bound SELECT after reopen, and named missing-extension failure on real local directories. |
 | [Lance extension startup](lancedb-extension-startup.md) | Production startup loads the pinned extension from a local path, returns named errors for missing and corrupt files before table mutation, and prepares Lance SQL after the caller attaches a real namespace. |
 | [LanceDB namespace lifecycle](lancedb-namespace-lifecycle.md) | Production attach selects a real local catalog for unqualified SQL; create/open/list/drop preserve rows across reopen and return named duplicate, missing, and validation errors. |
+| [Lance schema CREATE TABLE](lancedb-schema-create.md) | A facade `TableSchema` creates a persistent ordinary Lance table and refuses unsupported declarations before CREATE. |
 | [LanceDB portable scalar binding](lancedb-scalar-binding.md) | Production conversion binds six portable scalar types to prepared DuckDB statements on real Lance tables and rejects deferred tagged codecs before execution. |
 | [LanceDB DDL, constraints, and search SQL](lancedb-ddl-constraints-search.md) | Real Rust SQL matrix for schema/index persistence, constraint refusal, transaction boundaries, vector and FTS ranking/filter behavior. |
 | [Rust DuckDB–Lance SQL matrix](lancedb-sql-matrix.md) | Builder-generated SELECT and DML forms with bound values against real local Lance tables, including unsupported write errors and parity references. |

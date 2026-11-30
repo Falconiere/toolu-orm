@@ -65,7 +65,11 @@ fn migration_sql(old: &Snapshot, new: &SchemaRegistry) -> Result<String, DbCoreE
 
 `generate_sql()` selects `Dialect::CURRENT` (Postgres whenever core's
 `postgres` feature is enabled); `generate_sql_for()` chooses explicitly.
-Driver connection wrappers live in `toolu-orm-connection`.
+For nonempty Lance migration operations, `generate_sql_for()` returns an
+unsupported-migration comment. The Lance namespace adapter in
+`toolu-orm-connection` uses `sql::create_lance_table_sql_in_catalog` to render one
+prevalidated ordinary table. The renderer assumes the caller has validated
+the declarations.
 
 ## Development
 

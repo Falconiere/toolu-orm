@@ -199,7 +199,7 @@ and `features = ["rusqlite"]`; its default driver feature is `libsql`.
 ## What the diff can express
 
 `diff` returns `Result<Vec<Operation>, DbCoreError>`, and `generate_sql_for`
-renders successful operations per dialect:
+renders successful operations for SQLite and Postgres:
 
 | Group | Operations |
 |---|---|
@@ -226,6 +226,10 @@ Eligible external-content FTS5 tables can be recreated and rebuilt from their
 content table; other virtual-table changes need a hand-written migration.
 The registry does not register named enum definitions; the enum operations are
 a lower-level SQL-generation surface, not automatic generation from Rust enums.
+
+For nonempty Lance operations, `generate_sql_for` returns an unsupported-migration
+comment (issue #181). To create a supported table from a `TableSchema`, use
+[`LanceNamespace::create_schema`](../drivers/index.md#lance-extension-and-local-namespace).
 
 ## Wiring it into a binary
 

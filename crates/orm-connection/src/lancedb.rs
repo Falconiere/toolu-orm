@@ -4,6 +4,7 @@ use duckdb::Connection;
 use std::path::Path;
 
 mod namespace;
+mod schema;
 mod session;
 mod session_row;
 mod sql;

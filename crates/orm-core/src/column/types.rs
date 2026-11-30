@@ -156,7 +156,28 @@ impl ColumnType {
         Self::Char(n) => format!("CHAR({n})"),
         Self::Array(inner) => format!("{}[]", inner.as_ddl_sql(Dialect::Postgres)),
       },
-      Dialect::Lance => self.as_compat_sql(),
+      Dialect::Lance => match self {
+        Self::Text | Self::Varchar(_) | Self::Char(_) => "VARCHAR".to_owned(),
+        Self::Integer | Self::BigInt | Self::SmallInt => "BIGINT".to_owned(),
+        Self::Real => "DOUBLE".to_owned(),
+        Self::Blob => "BLOB".to_owned(),
+        Self::Boolean => "BOOLEAN".to_owned(),
+        Self::Vector {
+          element: VectorElement::Float,
+          dim,
+        } => format!("FLOAT[{dim}]"),
+        Self::Uuid
+        | Self::Timestamp
+        | Self::Date
+        | Self::Time
+        | Self::Json
+        | Self::Serial
+        | Self::BigSerial
+        | Self::Jsonb
+        | Self::Numeric
+        | Self::Array(_)
+        | Self::Vector { .. } => self.as_compat_sql(),
+      },
     }
   }
 }

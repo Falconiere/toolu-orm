@@ -209,19 +209,19 @@ if ! listed_consumer=$(cargo nextest list -p toolu-orm-facade-consumer \
   exit 1
 fi
 actual=$(printf '%s\n' "$listed_consumer" | awk '
-  /^toolu-orm-facade-consumer::facade_only_lance_session_test / {
+  /^toolu-orm-facade-consumer::facade_only_lance_(session|schema)_test / {
     sub(/^toolu-orm-facade-consumer::/, "")
     print
   }
 ' | sort)
 documented=$(awk -F'|' '
   $2 ~ /^[[:space:]]*lancedb-smoke[[:space:]]*$/ && \
-  $3 ~ /^[[:space:]]*facade_only_lance_session_test[[:space:]]*$/ {
+  $3 ~ /^[[:space:]]*facade_only_lance_(session|schema)_test[[:space:]]*$/ {
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $3)
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $4)
     print $3 " " $4
   }
-' docs/scenarios/lancedb-dbconnection.md | sort)
+' docs/scenarios/lancedb-dbconnection.md docs/scenarios/lancedb-schema-create.md | sort)
 if [[ -z "$actual" || -z "$documented" ]] || \
   ! diff -u <(printf '%s\n' "$documented") <(printf '%s\n' "$actual"); then
   printf 'lancedb-smoke: facade-only Lance scenario docs and test names differ\n' >&2
@@ -245,6 +245,9 @@ LANCE_EXTENSION_PATH="$extension" cargo nextest run \
 cargo nextest run -p toolu-orm-facade-consumer \
   --no-default-features --features lancedb \
   -E 'binary(facade_only_lance_session_test)' --success-output immediate
+LANCE_EXTENSION_PATH="$extension" cargo nextest run \
+  -p toolu-orm-facade-consumer --no-default-features --features lancedb \
+  --test facade_only_lance_schema_test --success-output immediate
 
 LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-connection --no-default-features --features lancedb \

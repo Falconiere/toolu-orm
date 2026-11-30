@@ -34,10 +34,10 @@ contains the backend, stable capability name below, and an explicit alternative.
 `require_capabilities(Dialect, &[Capability])` support explicit preflight. Lance
 permits KeyMerge but refuses the other requirements; an empty list passes.
 SQLite refuses KeyMerge; PostgreSQL passes this coarse backend check. It does not enable connection
-settings or validate arbitrary statements. Constraint-bearing schema operations
-must call preflight before mutation. The current `LanceColumn` lifecycle API
-has no constraint declarations; automatic schema/migration integration is a
-separate feature.
+settings or validate arbitrary statements. The
+[`LanceNamespace::create_schema`](lancedb-schema-create.md) adapter uses this
+preflight to reject unsupported constraints before CREATE. The
+`LanceColumn` lifecycle API remains limited to unconstrained columns.
 
 `LanceDbConnection::begin().await` always returns the named transaction error
 before SQL or locks. Its success type is `Infallible`: there is no portable Lance

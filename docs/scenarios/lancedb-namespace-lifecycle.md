@@ -1,6 +1,6 @@
 # LanceDB namespace and table lifecycle
 
-**Scope:** Issue #159 adds local Lance directory attachment and table create, open, list, and drop operations on top of the loaded extension from #158. The public API is synchronous and does not yet implement `DbConnection`, portable schema rendering, or query builders.
+**Scope:** Issue #159 adds local Lance directory attachment and synchronous table create, open, list, and drop operations on top of the loaded extension from #158. For creation from a `TableSchema` declaration, see [Lance schema creation](lancedb-schema-create.md).
 
 `LanceConnection::open(extension_path)?.attach(existing_directory, "catalog")?` attaches one real local directory and selects that catalog with `USE`. Unqualified SQL through `LanceNamespace::connection()` addresses its tables. The caller creates an empty directory before the first attach. A fresh connection may attach the same directory and read persisted rows. The attachment consumes the loaded connection; an attach failure drops it without creating the directory or changing tables.
 

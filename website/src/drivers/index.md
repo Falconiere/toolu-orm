@@ -111,7 +111,15 @@ existing rows. Paths are quoted or rejected before SQL runs. Catalog, table,
 and column names must start with an ASCII letter or underscore and then contain
 only ASCII letters, digits, or underscores; they are quoted before SQL runs.
 The [namespace lifecycle scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-namespace-lifecycle.md)
-records the real reopen and error tests. An absent,
+records the real reopen and error tests.
+
+Use `namespace.create_schema::<T>()` to create an ordinary table from a
+`TableSchema` declaration before converting the namespace into a session.
+The adapter rejects unsupported types, constraints, and defaults before
+CREATE. See the [schema creation scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-schema-create.md)
+for the supported declarations and error types.
+
+An absent,
 unreadable, or incompatible file returns the named
 `LanceStartupError::LanceDependencyUnavailable` before user SQL or table
 mutation. The [Rust smoke probe](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-rust-smoke.md)
@@ -143,7 +151,9 @@ Missing, NULL, or mismatched required fields report the column and expected Rust
 Batch SQL can create tables that persist after reopen, while unsupported statements
 return a typed query error. Lance derives work with the facade as the only
 dependency, including mixed-driver builds. Shared SELECT execution is described
-in the [portable reads scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-reads.md); migrations remain separate work. The
+in the [portable reads scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-reads.md).
+The [migration generator](../migrations/overview.md#what-the-diff-can-express)
+refuses Lance operations. The
 [Lance connection scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-dbconnection.md)
 records the API limits and real tests.
 

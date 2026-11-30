@@ -1,5 +1,6 @@
 //! DDL helpers for table, column, and index creation statements.
 
+use crate::alias::quote_ident;
 use crate::column::ColumnDef;
 use crate::dialect::Dialect;
 use crate::index::IndexDef;
@@ -81,7 +82,24 @@ fn composite_primary_key_sql(columns: &[String]) -> String {
 
 /// `CREATE TABLE IF NOT EXISTS` for `table` under its own name.
 pub(crate) fn create_table_sql(table: &TableDef, dialect: Dialect) -> String {
-  create_table_sql_named(&table.name, table, dialect, true)
+  if dialect == Dialect::Lance {
+    return "-- Lance migration SQL is unsupported; see issue #181".to_owned();
+  }
+  create_table_sql_named(&table.name, table, dialect, true, None)
+}
+
+/// Render one prevalidated ordinary Lance table without an existence guard.
+///
+/// Schema callers must reject unsupported declarations before executing this SQL.
+pub fn create_lance_table_sql(table: &TableDef) -> String {
+  create_table_sql_named(&table.name, table, Dialect::Lance, false, None)
+}
+
+/// Render one prevalidated ordinary Lance table in the selected catalog.
+///
+/// The caller must validate `catalog` as an SQL identifier before execution.
+pub fn create_lance_table_sql_in_catalog(table: &TableDef, catalog: &str) -> String {
+  create_table_sql_named(&table.name, table, Dialect::Lance, false, Some(catalog))
 }
 
 /// `table`'s definition rendered under `name` instead of its own.
@@ -95,10 +113,8 @@ pub(crate) fn create_table_sql_named(
   table: &TableDef,
   dialect: Dialect,
   if_not_exists: bool,
+  catalog: Option<&str>,
 ) -> String {
-  if dialect == Dialect::Lance {
-    return format!("-- Lance CREATE TABLE for \"{name}\" is unsupported; see issue #181");
-  }
   if let TableKind::Virtual { module, args } = &table.kind {
     return match dialect {
       Dialect::Sqlite => create_virtual_table_sql(name, module, args),
@@ -120,12 +136,16 @@ pub(crate) fn create_table_sql_named(
   }
   let cols = defs.join(",\n    ");
   let guard = if if_not_exists { "IF NOT EXISTS " } else { "" };
+  let target = match catalog {
+    Some(catalog) => format!("{}.main.{}", quote_ident(catalog), quote_ident(name)),
+    None => quote_ident(name),
+  };
   let strict = if table.strict && matches!(dialect, Dialect::Sqlite) {
     " STRICT"
   } else {
     ""
   };
-  format!("CREATE TABLE {guard}\"{name}\" (\n    {cols}\n){strict};")
+  format!("CREATE TABLE {guard}{target} (\n    {cols}\n){strict};")
 }
 
 /// Render a CREATE INDEX operation for existing dialects.

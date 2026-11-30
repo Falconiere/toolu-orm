@@ -6,10 +6,10 @@ naming the tests that prove it on each supported driver. The pages record shared
 behavior, dialect-specific features and intentional differences, such as
 SQLite replacement versus Postgres conflict updates.
 
-`scripts/check-scenario-docs.sh` runs in CI. It fails when a test listed on a
-page does not exist, or when a test in a documented binary appears on no page —
-so adding or renaming a test means updating its page in the same change, and the
-pages cannot quietly go stale.
+`scripts/check-scenario-docs.sh` checks test names in the default and
+relational lanes in CI. The manual `bash scripts/check-lancedb-smoke.sh`
+command checks the Lance test inventory and runs the real Lance cases. When
+adding or renaming a test, update its scenario in the same change.
 
 Selected scenarios (the [full index](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/README.md) also covers FTS5, vectors, schema changes and maintenance):
 
@@ -30,6 +30,7 @@ Selected scenarios (the [full index](https://github.com/Falconiere/toolu-orm/blo
 | [Renames](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/renames.md) | A `RenameResolver` turns drop+create into `RENAME`. |
 | [Macro compile errors](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/macro-compile-errors.md) | Each proc-macro error message pinned by trybuild. |
 | [Facade crate](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/facade.md) | `#[table]` and the builders work with `toolu-orm` as the only dependency. |
+| [Lance schema creation](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-schema-create.md) | Create a persistent Lance table from a supported `TableSchema` and refuse unsupported declarations before CREATE. |
 | [Query composition](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/query-composition.md) | CTEs, UNION, subqueries and table-valued sources. |
 | [Scalar expressions](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/scalar-expressions.md) | Bound function arguments, arithmetic, CASE and LIKE ESCAPE. |
 | [Reusable bound parameters](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/reusable-bound-parameters.md) | Shared handles reuse placeholders across predicates and nested statements. |

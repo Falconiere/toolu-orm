@@ -173,6 +173,11 @@ does not download, cache, attach a namespace, or create tables. After startup,
 `attach(existing_directory, namespace)` selects a local Lance catalog for
 unqualified SQL. Its `LanceNamespace` supports `create_table`, `open_table`,
 `list_tables`, and `drop_table`; a fresh connection can reopen persisted rows.
+Use `namespace.create_schema::<T>()` before converting the namespace into a
+session to create an ordinary table from a supported `TableSchema`.
+Unsupported types, constraints, and defaults are refused before CREATE.
+See the [Lance schema creation scenario](docs/scenarios/lancedb-schema-create.md)
+for the supported declarations.
 The caller creates the directory before attaching it. An absent or
 incompatible file returns `LanceStartupError::LanceDependencyUnavailable`
 before table mutation. The [startup scenario](docs/scenarios/lancedb-extension-startup.md)
@@ -188,9 +193,8 @@ the facade as the only dependency, or a manual `FromRow::from_lance_row`.
 The Lance decoder reads integer, real, text, boolean, binary, and optional
 scalar fields by name through `LanceRow::get_typed`, including in mixed-driver
 builds. Missing columns and required NULL report the field and expected type.
-`execute_batch` can create tables that persist after reopening
-the catalog. Shared SELECT reads use `fetch_all_on`, `fetch_one_on`, or
-`fetch_optional_on`; portable schema rendering and migrations remain separate work.
+Shared SELECT reads use `fetch_all_on`, `fetch_one_on`, or
+`fetch_optional_on`. `execute_batch` also accepts supported raw CREATE SQL.
 The [derive scenario](docs/scenarios/from-row-derive.md) covers real Lance
 reads across every Lance-enabled feature subset that links one bundled SQLite. See the
 [connection scenario](docs/scenarios/lancedb-dbconnection.md) for the supported
@@ -209,10 +213,10 @@ startup. For offline use, provision the file ahead of
 time and pass its path to every new connection. The smoke script downloads to
 a temporary directory for tests and does not populate a persistent cache.
 
-This slice does not yet provide portable schema rendering or a CLI migration
-backend. `lancedb` may be enabled with an existing
-driver feature. `InsertBuilder`, `UpdateBuilder`, and `DeleteBuilder` can execute
-through any `DbConnection` with async `.execute_on(&conn)`, including mixed-driver
+Lance migrations remain unsupported (issue #181). `lancedb` may be enabled
+with an existing driver feature. `InsertBuilder`, `UpdateBuilder`, and
+`DeleteBuilder` can execute through any `DbConnection` with async
+`.execute_on(&conn)`, including mixed-driver
 builds. `SelectBuilder` has async `fetch_all_on`, `fetch_one_on`, and
 `fetch_optional_on` through the selected session, including Lance. Legacy
 fetch methods and `.execute()` remain limited to exactly one implemented query

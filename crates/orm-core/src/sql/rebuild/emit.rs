@@ -35,7 +35,7 @@ pub(crate) fn rebuild_sql(plan: &RebuildPlan) -> String {
        -- not a no-op, and restores the original setting afterwards.\n\
        PRAGMA foreign_keys = OFF;"
     ),
-    create_table_sql_named(&staging, &plan.table, Dialect::Sqlite, false),
+    create_table_sql_named(&staging, &plan.table, Dialect::Sqlite, false, None),
   ];
   if !plan.copy_columns.is_empty() {
     let cols = plan
