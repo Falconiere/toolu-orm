@@ -45,6 +45,25 @@ async fn read_page(conn: &impl DbConnection, label: &str) -> Result<Vec<Item>, D
     .await
 }
 
+async fn assert_filtered_reads(conn: &impl DbConnection) -> TestResult {
+  assert_eq!(
+    read_page(conn, PAYLOAD).await?,
+    vec![
+      Item {
+        id: 3,
+        label: PAYLOAD.to_owned(),
+      },
+      Item {
+        id: 4,
+        label: PAYLOAD.to_owned(),
+      },
+    ]
+  );
+  assert!(read_page(conn, "missing").await?.is_empty());
+  assert!(read_items(conn, "missing").await?.is_empty());
+  Ok(())
+}
+
 async fn seed(conn: &impl DbConnection) -> TestResult {
   conn
     .execute_batch("CREATE TABLE portable_read_items (id BIGINT, label VARCHAR)")
@@ -93,21 +112,7 @@ async fn reads(conn: &impl DbConnection) -> TestResult {
       },
     ]
   );
-  assert_eq!(
-    read_page(conn, PAYLOAD).await?,
-    vec![
-      Item {
-        id: 3,
-        label: PAYLOAD.to_owned(),
-      },
-      Item {
-        id: 4,
-        label: PAYLOAD.to_owned(),
-      },
-    ]
-  );
-  assert!(read_page(conn, "missing").await?.is_empty());
-  assert!(read_items(conn, "missing").await?.is_empty());
+  assert_filtered_reads(conn).await?;
   assert_eq!(
     SelectBuilder::new("portable_read_items")
       .columns_raw(&["id", "label"])
