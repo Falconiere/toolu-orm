@@ -20,5 +20,5 @@ Migration tooling for toolu-orm — generates, applies, and checks migration sta
 - `status.rs` — Directory/embedded, async/blocking status APIs
 
 ## References
-- Root CLAUDE.md (project-wide rules)
+- Root AGENTS.md (project-wide rules)
 - Root `Cargo.toml`, `clippy.toml` and `scripts/check-file-length.sh`

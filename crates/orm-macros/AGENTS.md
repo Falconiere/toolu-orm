@@ -30,5 +30,5 @@ Proc macros for toolu-orm — `#[table]`, `#[fts5_table]`, `#[vec0_table]`, and 
 - `from_row_expand.rs` — per-driver row reads and the `impl_derived_from_row!` call
 
 ## References
-- Root CLAUDE.md (project-wide rules)
+- Root AGENTS.md (project-wide rules)
 - Root `Cargo.toml`, `clippy.toml` and `scripts/check-file-length.sh`

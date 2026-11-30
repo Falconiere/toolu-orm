@@ -819,7 +819,7 @@ All backends implement `DbConnection` (`execute_sql`, `query_map<T: FromRow>`,
 
 ## Contributing
 
-Read **[CLAUDE.md](CLAUDE.md)** first: it holds the workspace map and the
+Read **[AGENTS.md](AGENTS.md)** first: it holds the workspace map and the
 binding rules. The short version:
 
 1. No `.unwrap()`, `.expect()`, `panic!`, `unreachable!`, or `[]` indexing in

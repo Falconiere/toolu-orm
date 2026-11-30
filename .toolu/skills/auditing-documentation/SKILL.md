@@ -12,7 +12,7 @@ Use when auditing toolu-orm documentation against implementation or updating doc
 
 ## Procedure
 
-1. Recall repo knowledge and read `CLAUDE.md` plus the affected crate's instructions. Inspect the worktree diff before editing.
+1. Recall repo knowledge and read `AGENTS.md` plus the affected crate's instructions. Inspect the worktree diff before editing.
 2. Map claims across root/package READMEs, `website/src/`, `docs/scenarios/`, crate instructions and inline rustdoc. Preserve historical changelog entries.
 3. Establish facts from Cargo manifests/metadata, public exports, macro parsers and expansions, SQL renderers, execution paths, and focused tests. Check CI commands against `.github/workflows/ci.yml`; documentation is not evidence for another document.
 4. Correct related surfaces together. Explain implemented limits, driver differences and required feature sets. Record runtime defects separately rather than changing behavior during a docs-only audit.

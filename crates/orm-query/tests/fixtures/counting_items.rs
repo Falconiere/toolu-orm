@@ -6,7 +6,7 @@
 //! every lane and no suite has to hand-write a per-driver `FromRow`.
 //!
 //! [`decoded`] reads a process-global counter. `cargo nextest` gives each test
-//! its own process (and `cargo test` is banned by CLAUDE.md), so a
+//! its own process (and `cargo test` is banned by AGENTS.md), so a
 //! [`reset`]-then-assert pair is exact rather than merely indicative. Every
 //! access is `SeqCst`: a counter read once per assertion has no hot path to
 //! protect, and the strongest ordering keeps the exactness claim from resting
