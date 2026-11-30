@@ -36,9 +36,15 @@ fn invalid_request_is_refused_before_rendering() {
     })
   ));
   for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-    assert!(L2TopK::<3>::new(embedding(), &[1.0, bad, 3.0], 2, &[&id]).is_err());
+    assert!(matches!(
+      L2TopK::<3>::new(embedding(), &[1.0, bad, 3.0], 2, &[&id]),
+      Err(DbCoreError::InvalidParameter { kind: "vector", .. })
+    ));
   }
-  assert!(L2TopK::<0>::new(embedding(), &[], 2, &[&id]).is_err());
+  assert!(matches!(
+    L2TopK::<0>::new(embedding(), &[], 2, &[&id]),
+    Err(DbCoreError::InvalidParameter { kind: "vector", .. })
+  ));
   for k in [0, -1] {
     assert!(matches!(
       L2TopK::<3>::new(embedding(), &[1.0, 2.0, 3.0], k, &[&id]),
