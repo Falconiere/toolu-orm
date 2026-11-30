@@ -62,4 +62,5 @@ cargo nextest run -p toolu-orm-facade-consumer --features postgres
 | default | facade_only_test | relational_derive_decodes_a_json_row |
 | default | facade_only_test | relational_derive_decodes_a_null_relation_as_empty |
 | default | facade_only_from_row_test | from_row_derive_reports_required_columns |
+| default | facade_only_from_row_test | previous_derive_expansion_accepts_the_current_core |
 | default | facade_only_missing_docs_test | missing_docs_pub_mod_compiles_with_macro_tables |

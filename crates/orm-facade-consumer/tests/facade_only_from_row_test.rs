@@ -25,3 +25,17 @@ pub struct FacadeOnlyRow {
 fn from_row_derive_reports_required_columns() {
   assert_eq!(FacadeOnlyRow::REQUIRED_COLUMNS, &["id", "email", "age"]);
 }
+
+#[test]
+fn previous_derive_expansion_accepts_the_current_core() {
+  struct LegacyRow;
+
+  // This is the invocation emitted before the derive supported Lance.
+  toolu_orm::core::impl_derived_from_row! {
+    LegacyRow, &[],
+    postgres = |_row| { Ok(Self) },
+    libsql = |_row| { Ok(Self) },
+    rusqlite = |_row| { Ok(Self) },
+  }
+  assert!(LegacyRow::REQUIRED_COLUMNS.is_empty());
+}
