@@ -84,6 +84,13 @@ pub(crate) fn create_table_sql(table: &TableDef, dialect: Dialect) -> String {
   create_table_sql_named(&table.name, table, dialect, true)
 }
 
+/// Render one prevalidated ordinary Lance table without an existence guard.
+///
+/// Schema callers must reject unsupported declarations before executing this SQL.
+pub fn create_lance_table_sql(table: &TableDef) -> String {
+  create_table_sql_named(&table.name, table, Dialect::Lance, false)
+}
+
 /// `table`'s definition rendered under `name` instead of its own.
 ///
 /// The SQLite table rebuild needs the identical rendering — STRICT, composite
@@ -96,9 +103,6 @@ pub(crate) fn create_table_sql_named(
   dialect: Dialect,
   if_not_exists: bool,
 ) -> String {
-  if dialect == Dialect::Lance {
-    return format!("-- Lance CREATE TABLE for \"{name}\" is unsupported; see issue #181");
-  }
   if let TableKind::Virtual { module, args } = &table.kind {
     return match dialect {
       Dialect::Sqlite => create_virtual_table_sql(name, module, args),

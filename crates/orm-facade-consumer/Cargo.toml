@@ -38,6 +38,11 @@ name = "facade_only_lance_session_test"
 path = "tests/facade_only_lance_session_test.rs"
 required-features = ["lancedb"]
 
+[[test]]
+name = "facade_only_lance_schema_test"
+path = "tests/facade_only_lance_schema_test.rs"
+required-features = ["lancedb"]
+
 # Scalar expressions through the facade. Its own binary so `facade_only_test`
 # stays under the 250-line cap.
 [[test]]

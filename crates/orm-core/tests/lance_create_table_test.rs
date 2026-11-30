@@ -1,0 +1,55 @@
+use toolu_orm_core::{
+  column::{ColumnDef, ColumnType, VectorElement},
+  sql::create_lance_table_sql,
+  table::{TableDef, TableKind},
+};
+
+fn column(name: &str, column_type: ColumnType) -> ColumnDef {
+  ColumnDef {
+    name: name.into(),
+    column_type,
+    primary_key: false,
+    not_null: false,
+    default: None,
+    unique: false,
+    references: None,
+    on_delete: None,
+    on_update: None,
+    check: None,
+    unindexed: false,
+    autoincrement: false,
+  }
+}
+
+#[test]
+fn lance_create_table_maps_portable_columns() {
+  let table = TableDef {
+    name: "items".into(),
+    columns: vec![
+      column("id", ColumnType::Integer),
+      column("label", ColumnType::Text),
+      column("score", ColumnType::Real),
+      column("payload", ColumnType::Blob),
+      column("active", ColumnType::Boolean),
+      column(
+        "embedding",
+        ColumnType::Vector {
+          element: VectorElement::Float,
+          dim: 3,
+        },
+      ),
+    ],
+    indexes: vec![],
+    primary_key: vec![],
+    foreign_keys: vec![],
+    strict: false,
+    kind: TableKind::Ordinary,
+    fts5_sync: None,
+    row_security: None,
+  };
+
+  assert_eq!(
+    create_lance_table_sql(&table),
+    "CREATE TABLE \"items\" (\n    \"id\" BIGINT,\n    \"label\" VARCHAR,\n    \"score\" DOUBLE,\n    \"payload\" BLOB,\n    \"active\" BOOLEAN,\n    \"embedding\" FLOAT[3]\n);"
+  );
+}
