@@ -26,6 +26,9 @@ NaN, either infinity, zero dimensions and mismatched lengths fail before a vecto
 
 A zero vector is valid for L2. L2 is the common metric in epic #145; this codec does not introduce a portable top-k API, equalize distance outputs, normalize vectors, or promise identical filtered/ANN rankings. Cosine and inner product remain backend-specific and outside the epic's portable contract. Backend-specific search functions and index limits still apply.
 
+The [portable L2 top-k contract](portable-l2-top-k.md) now defines the checked
+request and result shape. Backend rendering and execution remain separate work.
+
 `Value::vector` and `Value::vector_with_dim` retain their legacy SQLite BLOB behavior. They do not become portable vector values and do not gain finiteness checks. Use `Vector<N>` for checked portable input. libsql retains SQLite parameter encoding; the real three-backend SQLite acceptance leg is rusqlite with sqlite-vec. Schema generation and derive expansion for the new type are outside this slice.
 
 ## Verification
