@@ -154,6 +154,9 @@ mixed-feature builds. These methods return `DbError`; an empty `fetch_one_on`
 returns `DbError::NotFound { table }`, while `fetch_optional_on` returns `None`.
 They preserve the first-row limit behavior described below. See the
 [shared SELECT scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-reads.md).
+That scenario runs the same projected, bound, ordered and paged read on real
+PostgreSQL, rusqlite, libsql and Lance sessions; the SQL-looking quoted value
+stays a filter value.
 
 ```rust
 let all: Vec<User> = UsersTable::select_for::<User>()

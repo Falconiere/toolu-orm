@@ -34,11 +34,47 @@ async fn read_items(conn: &impl DbConnection, label: &str) -> Result<Vec<Item>, 
     .await
 }
 
+async fn read_page(conn: &impl DbConnection, label: &str) -> Result<Vec<Item>, DbError> {
+  SelectBuilder::new("portable_read_items")
+    .columns_qualified(&[&ID, &LABEL])
+    .filter(LABEL.eq(label))
+    .order_by(ID.asc())
+    .limit(2)
+    .offset(1)
+    .fetch_all_on(conn)
+    .await
+}
+
+async fn assert_filtered_reads(conn: &impl DbConnection) -> TestResult {
+  assert_eq!(
+    read_page(conn, PAYLOAD).await?,
+    vec![
+      Item {
+        id: 3,
+        label: PAYLOAD.to_owned(),
+      },
+      Item {
+        id: 4,
+        label: PAYLOAD.to_owned(),
+      },
+    ]
+  );
+  assert!(read_page(conn, "missing").await?.is_empty());
+  assert!(read_items(conn, "missing").await?.is_empty());
+  Ok(())
+}
+
 async fn seed(conn: &impl DbConnection) -> TestResult {
   conn
     .execute_batch("CREATE TABLE portable_read_items (id BIGINT, label VARCHAR)")
     .await?;
-  for (id, label) in [(1_i64, "other"), (2, PAYLOAD), (3, PAYLOAD)] {
+  for (id, label) in [
+    (1_i64, "other"),
+    (2, PAYLOAD),
+    (3, PAYLOAD),
+    (4, PAYLOAD),
+    (5, PAYLOAD),
+  ] {
     assert_eq!(
       InsertBuilder::new("portable_read_items")
         .set(&ID, id)
@@ -66,9 +102,17 @@ async fn reads(conn: &impl DbConnection) -> TestResult {
         id: 3,
         label: PAYLOAD.to_owned(),
       },
+      Item {
+        id: 4,
+        label: PAYLOAD.to_owned(),
+      },
+      Item {
+        id: 5,
+        label: PAYLOAD.to_owned(),
+      },
     ]
   );
-  assert!(read_items(conn, "missing").await?.is_empty());
+  assert_filtered_reads(conn).await?;
   assert_eq!(
     SelectBuilder::new("portable_read_items")
       .columns_raw(&["id", "label"])
