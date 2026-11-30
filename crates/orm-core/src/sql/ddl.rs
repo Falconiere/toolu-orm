@@ -1,5 +1,6 @@
 //! DDL helpers for table, column, and index creation statements.
 
+use crate::alias::quote_ident;
 use crate::column::ColumnDef;
 use crate::dialect::Dialect;
 use crate::index::IndexDef;
@@ -135,10 +136,10 @@ pub(crate) fn create_table_sql_named(
   }
   let cols = defs.join(",\n    ");
   let guard = if if_not_exists { "IF NOT EXISTS " } else { "" };
-  let target = catalog.map_or_else(
-    || format!("\"{name}\""),
-    |catalog| format!("\"{catalog}\".main.\"{name}\""),
-  );
+  let target = match catalog {
+    Some(catalog) => format!("{}.main.{}", quote_ident(catalog), quote_ident(name)),
+    None => quote_ident(name),
+  };
   let strict = if table.strict && matches!(dialect, Dialect::Sqlite) {
     " STRICT"
   } else {
