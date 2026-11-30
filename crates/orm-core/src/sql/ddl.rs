@@ -81,6 +81,9 @@ fn composite_primary_key_sql(columns: &[String]) -> String {
 
 /// `CREATE TABLE IF NOT EXISTS` for `table` under its own name.
 pub(crate) fn create_table_sql(table: &TableDef, dialect: Dialect) -> String {
+  if dialect == Dialect::Lance {
+    return "-- Lance migration SQL is unsupported; see issue #181".to_owned();
+  }
   create_table_sql_named(&table.name, table, dialect, true)
 }
 
