@@ -12,8 +12,10 @@ The real-data test inserts IDs and a SQL-looking Unicode label, then reads
 exactly the matching derived rows through a bound filter. An unmatched filter
 returns an empty vector or `None`, while `fetch_one_on` returns
 `DbError::NotFound { table }`. A missing table propagates `DbError::Query`.
-First-row calls use the existing bounded renderer: `LIMIT 0` still yields no
-row, and a negative limit keeps the selected backend's own behavior. Legacy
+First-row calls preserve `LIMIT 0` as empty and negative limits as the selected
+backend defines them. The pinned Lance extension drops filtered `LIMIT 1` rows,
+so portable first-row execution asks Lance for at most two rows and returns the
+first. Other drivers ask for one row. Legacy
 `fetch_all`, `fetch_one`, and `fetch_optional` remain on their single-driver
 `Executor` API and return `QueryError`.
 

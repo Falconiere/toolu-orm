@@ -86,6 +86,13 @@ async fn reads(conn: &impl DbConnection) -> TestResult {
     .fetch_optional_on::<Item>(conn)
     .await?
     .is_none());
+  assert!(SelectBuilder::new("portable_read_items")
+    .columns_raw(&["id", "label"])
+    .filter(ID.eq(2_i64))
+    .limit(0)
+    .fetch_optional_on::<Item>(conn)
+    .await?
+    .is_none());
   assert!(matches!(
     SelectBuilder::new("portable_read_items")
       .columns_raw(&["id", "label"])

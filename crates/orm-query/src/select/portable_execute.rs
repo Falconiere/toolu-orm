@@ -1,7 +1,7 @@
 //! Typed SELECT execution through the connection-selected dialect.
 
 use toolu_orm_connection::{DbConnection, DbError};
-use toolu_orm_core::row::FromRow;
+use toolu_orm_core::{dialect::Dialect, row::FromRow};
 
 use super::SelectBuilder;
 
@@ -38,6 +38,8 @@ impl SelectBuilder {
   }
 
   /// Fetch the first mapped row, or `None` when the query returns no row.
+  /// Lance may decode a second row while working around its pinned extension's
+  /// filtered `LIMIT 1` behavior.
   ///
   /// # Errors
   ///
@@ -46,7 +48,13 @@ impl SelectBuilder {
     &self,
     conn: &impl DbConnection,
   ) -> Result<Option<T>, DbError> {
-    let (sql, params) = self.to_first_row_sql_for(conn.dialect());
+    let dialect = conn.dialect();
+    // shortcut: the pinned Lance extension drops filtered LIMIT 1 rows; remove when its plan is fixed.
+    let (sql, params) = if dialect == Dialect::Lance && self.limit_val.unwrap_or(1) > 0 {
+      self.to_sql_with_limit(dialect, Some(2))
+    } else {
+      self.to_first_row_sql_for(dialect)
+    };
     Ok(conn.query_map(&sql, params).await?.into_iter().next())
   }
 }
