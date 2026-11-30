@@ -20,6 +20,9 @@ The same parameter binds through each backend's existing conversion path. Declar
 | rusqlite + sqlite-vec | `vec0(embedding float[3])` | Little-endian f32 BLOB | `row.get::<_, Vector<3>>(...)` validates bytes |
 | DuckDB + Lance | `embedding FLOAT[3]` | Bound bracketed decimal VARCHAR converted by column assignment to FLOAT[3] | Manual `FromRow::from_lance_row` uses `row.get_typed::<Vector<3>>(...)` |
 
+For Lance, [schema-driven creation](lancedb-schema-create.md) also accepts a
+fixed-size float vector column from a hand-written `TableSchema`.
+
 The pinned DuckDB Rust binding refuses native Array/List parameters. The bound text is a conversion workaround; stored Lance values remain native FLOAT[N], never SQLite BLOBs. When SQL cannot infer a destination array type, explicitly cast the placeholder, for example `CAST(?1 AS FLOAT[3])`. Values are bound, never interpolated into SQL.
 
 NaN, either infinity, zero dimensions and mismatched lengths fail before a vector can become a `Value`. Decoding checks dimensions and finiteness again. SQLite rejects incomplete bytes; Lance only accepts finite non-NULL FLOAT elements in a fixed array, refusing lists, integer/double arrays and NULL elements. `Option<Vector<N>>` accepts a NULL cell. Required NULLs and typed Lance row failures retain column context. Database-specific dimension limits and a declaration inconsistent with database DDL are still database errors.

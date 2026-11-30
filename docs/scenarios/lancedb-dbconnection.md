@@ -8,6 +8,10 @@ The held DuckDB connection is `Send` but not `Sync`; one `std::sync::Mutex` seri
 
 `execute_batch` uses DuckDB's multi-statement execution. A supported `CREATE TABLE` script creates real Lance tables visible after reopen. An invalid or unsupported statement returns `DbError::Query` with the SQL and DuckDB diagnostic. A failed batch is not promised to roll back earlier statements; portable capability preflight belongs to #174.
 
+For a `TableSchema` declaration, call
+[`namespace.create_schema::<T>()`](lancedb-schema-create.md) before passing the
+namespace to `LanceDbConnection::from_namespace`.
+
 ## Tests
 
 | Lane | Binary | Test |

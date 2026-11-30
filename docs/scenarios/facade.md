@@ -1,6 +1,6 @@
 # Facade crate
 
-**Feature:** `toolu-orm` is a facade over the four library crates. One version and one feature list (`libsql` / `rusqlite` / `postgres`) drive the whole stack, and every proc macro expands correctly for a consumer whose only dependency is `toolu-orm`.
+**Feature:** `toolu-orm` is a facade over the four library crates. One version and one feature list (`libsql` / `rusqlite` / `postgres` / `lancedb`) drive the whole stack, and every proc macro expands correctly for a consumer whose only dependency is `toolu-orm`.
 **Drivers:** driver-agnostic — schema construction and SQL generation, no database. The `FromRow` derive case runs on every lane, including the default one where `toolu-orm-core` has libsql alone.
 **Spec:** single-crate install.
 
@@ -22,6 +22,10 @@ whose `[dependencies]` hold `toolu-orm` and nothing else. Cargo fills a crate's
 extern prelude from direct dependencies only, so that package reproduces an
 external consumer exactly. Adding a second dependency there would silently
 delete the proof.
+
+The [Lance schema creation scenario](lancedb-schema-create.md) exercises
+`create_schema::<T>()` with the same single-dependency consumer on a real
+Lance directory.
 
 `crates/orm/tests/facade_test.rs` cannot stand in for it: the `toolu-orm`
 package depends on the four library crates directly, so `toolu_orm_core` is in

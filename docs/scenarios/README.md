@@ -1,15 +1,16 @@
 # Scenarios
 
-One page per feature scenario, each proven by tests that execute against real
-databases: in-memory libsql, in-memory rusqlite, and a live Postgres. Like
-drizzle, the goal is parity: a feature is done when it behaves the same on
-SQLite and Postgres, and each page shows both.
+Each page describes a feature scenario and names its tests. The runtime suites
+use in-memory libsql and rusqlite, live Postgres, or temporary local Lance
+directories. Portable scenarios compare behavior where their drivers support
+the feature.
 
 These pages are kept in sync with the test suites by
 `scripts/check-scenario-docs.sh` (run in CI and in the quality gate). It fails
 when a test listed in a page's `## Tests` table does not exist, or when a test
-in any binary named on these pages is missing from every page. Add or rename a
-test, update its page.
+in a documented binary is missing from every page for its relational or
+default lane. The manual Lance smoke runner checks Lance test inventories.
+When adding or renaming a test, update its page.
 
 | Scenario | What it proves |
 |---|---|

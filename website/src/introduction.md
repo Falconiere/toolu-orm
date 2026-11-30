@@ -76,7 +76,7 @@ connection is used by the facade, CLI and query's rusqlite executor.
 | [`toolu-orm-core`](https://docs.rs/toolu-orm-core) | `TableDef`, `ColumnType`, `Value`, `Expr`, `Column<T>`, snapshots, journal, diff, `Dialect`. |
 | [`toolu-orm-macros`](https://docs.rs/toolu-orm-macros) | `#[table]`, `#[derive(FromRow)]`, `#[derive(Relational)]`, `#[derive(ColumnEnum)]`, `#[fts5_table]`, `#[vec0_table]`; `#[view]` is a `#[table]` helper attribute. |
 | [`toolu-orm-query`](https://docs.rs/toolu-orm-query) | `SelectBuilder`, `InsertBuilder`, `UpdateBuilder`, `DeleteBuilder`, `RelationalQuery`, executor and transactions. |
-| [`toolu-orm-connection`](https://docs.rs/toolu-orm-connection) | `DbConnection` over libsql, rusqlite and Postgres. |
+| [`toolu-orm-connection`](https://docs.rs/toolu-orm-connection) | `DbConnection` over libsql, rusqlite, Postgres, and Lance. The Lance namespace also supports [schema-driven table creation](drivers/index.md#lance-extension-and-local-namespace). |
 | [`toolu-orm-cli`](https://docs.rs/toolu-orm-cli) | `run_generate`, `run_migrate`, `get_status`. |
 
 ## Where to go next

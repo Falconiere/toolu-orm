@@ -8,7 +8,7 @@ The SQL below is the SQL sent by the tests. `'<items-uri>'` and `'<search-uri>'`
 
 | Capability | Actual SQL (URI substituted as above) | Observed result on pinned Rust backend | Later public policy |
 |---|---|---|---|
-| Create and populate | `CREATE TABLE lance_probe.main.items (id BIGINT, label VARCHAR, vec FLOAT[2])`; `INSERT INTO lance_probe.main.items VALUES (1, 'one', [0.0, 0.0]), (2, 'two', [1.0, 0.0])` | Succeeds; rows remain after reopen. | Permit this supported declaration subset only after its owning adapter issue validates it. |
+| Create and populate | `CREATE TABLE lance_probe.main.items (id BIGINT, label VARCHAR, vec FLOAT[2])`; `INSERT INTO lance_probe.main.items VALUES (1, 'one', [0.0, 0.0]), (2, 'two', [1.0, 0.0])` | Succeeds; rows remain after reopen. | [Schema-driven creation](lancedb-schema-create.md) supports this declaration subset. |
 | Add, rename, drop column | `ALTER TABLE lance_probe.main.items ADD COLUMN score BIGINT DEFAULT 7`; `ALTER TABLE lance_probe.main.items RENAME COLUMN label TO title`; `ALTER TABLE lance_probe.main.items DROP COLUMN score` | All succeed on populated data. `DESCRIBE lance_probe.main.items` after reopen returns `id, title, vec`. | Permit only separately verified safe schema steps; no blanket ALTER claim. |
 | Scalar type change | `ALTER TABLE lance_probe.main.items ALTER COLUMN id TYPE DOUBLE` | Fails: `Cannot cast column "id" from Int64 to Float64`; old `id` survives reopen. | Refuse this change before mutation. |
 | Vector dimension change | `ALTER TABLE lance_probe.main.items ALTER COLUMN vec TYPE FLOAT[3]` | Fails: `Cannot cast column "vec"` from a fixed-size list of length 2 to 3; `vec` remains after reopen. | Refuse dimension changes before mutation. |

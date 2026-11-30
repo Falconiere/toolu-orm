@@ -51,6 +51,10 @@ pipeline_runs::ALL_COLUMNS;  // ["id", "pipeline_id", "external_id", …]
 pipeline_runs::status;       // Column<Text>
 ```
 
+On Lance, [`namespace.create_schema::<T>()`](../drivers/index.md#lance-extension-and-local-namespace)
+creates one ordinary table from `T: TableSchema`. It accepts a subset of
+column types and rejects declarations with constraints, indexes, or defaults.
+
 ## Table attributes
 
 | Attribute | Effect |

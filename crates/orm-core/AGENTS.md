@@ -29,7 +29,7 @@ Foundation crate for toolu-orm — core types, schema definitions, snapshot/diff
 - `diff/` — Schema diff algorithm (Operation enum)
 - `snapshot/` — Schema snapshot serialization
 - `journal.rs` — Migration journal tracking
-- `sql/` — SQL generation from Operation list, SQLite rebuilds and FTS5 sync triggers
+- `sql/` — SQL generation from Operation list, SQLite rebuilds and FTS5 sync triggers. `create_lance_table_sql` renders a prevalidated ordinary table for the namespace adapter. The migration generator refuses Lance operations.
 
 ## References
 - Root AGENTS.md (project-wide rules)
