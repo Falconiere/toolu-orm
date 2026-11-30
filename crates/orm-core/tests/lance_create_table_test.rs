@@ -54,8 +54,17 @@ fn lance_create_table_maps_portable_columns() {
     create_lance_table_sql(&table),
     "CREATE TABLE \"items\" (\n    \"id\" BIGINT,\n    \"label\" VARCHAR,\n    \"score\" DOUBLE,\n    \"payload\" BLOB,\n    \"active\" BOOLEAN,\n    \"embedding\" FLOAT[3]\n);"
   );
-  assert!(create_lance_table_sql_in_catalog(&table, "data")
-    .starts_with("CREATE TABLE \"data\".main.\"items\" ("));
+  assert_eq!(
+    create_lance_table_sql_in_catalog(&table, "data"),
+    "CREATE TABLE \"data\".main.\"items\" (\n    \"id\" BIGINT,\n    \"label\" VARCHAR,\n    \"score\" DOUBLE,\n    \"payload\" BLOB,\n    \"active\" BOOLEAN,\n    \"embedding\" FLOAT[3]\n);"
+  );
+  let mut quoted = table.clone();
+  quoted.name = "it\"ems".into();
+  quoted.columns.truncate(1);
+  assert_eq!(
+    create_lance_table_sql_in_catalog(&quoted, "da\"ta"),
+    "CREATE TABLE \"da\"\"ta\".main.\"it\"\"ems\" (\n    \"id\" BIGINT\n);"
+  );
   assert_eq!(
     generate_sql_for(&[Operation::CreateTable { table }], Dialect::Lance),
     "-- Lance migration SQL is unsupported; see issue #181"
