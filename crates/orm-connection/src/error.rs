@@ -27,6 +27,13 @@ pub enum DbError {
   #[error("query failed: {0}")]
   Query(String),
 
+  /// A first-row SELECT found no matching row.
+  #[error("no rows found in table '{table}'")]
+  NotFound {
+    /// The selected table.
+    table: String,
+  },
+
   /// Transaction begin/commit/rollback failure.
   #[error("transaction failed: {0}")]
   Transaction(String),

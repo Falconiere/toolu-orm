@@ -57,6 +57,7 @@ an error in your call site.
 |---|---|
 | `Connection` | Opening a database or replica failed, or a rusqlite connection lock was poisoned. |
 | `Query` | A statement failed. Postgres `execute_sql` and `query_map` include severity, message and SQLSTATE for server errors; `execute_batch` uses the driver's display text. |
+| `NotFound { table }` | `SelectBuilder::fetch_one_on` found no row; `fetch_optional_on` returns `Ok(None)` instead. |
 | `Transaction` | Begin, commit or rollback failed. |
 | `Pool` | The pool could not hand out a connection. |
 | `RowMapping` | Row decoding failed (converted from `DbCoreError`). |

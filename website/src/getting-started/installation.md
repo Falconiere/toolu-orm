@@ -108,8 +108,10 @@ The facade and the other crates have no default driver.
 `toolu-orm-query` compiles its executor, transaction and fetch code only when
 **exactly one** driver feature is active. With two drivers on, the builders and
 their `to_sql_for` rendering still work, but `.execute()`, `fetch_all` and
-friends are not compiled. The same applies with no driver enabled. Choose one
-query driver for normal execution; core and connection can support multiple.
+friends are not compiled. The same applies with no driver enabled. The async
+`fetch_all_on`, `fetch_one_on`, and `fetch_optional_on` methods remain available
+through `DbConnection` in those builds. Choose a single query driver only when
+using the legacy `Executor` API; core and connection can support multiple.
 
 `sqlite-vec` is an additional feature on `toolu-orm-query` and
 `toolu-orm-connection`, but the facade does not forward it. Add the relevant

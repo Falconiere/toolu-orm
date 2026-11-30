@@ -5,7 +5,7 @@ saves a compile error.
 
 | Trait | Crate | Implemented for | Used by |
 |---|---|---|---|
-| `DbConnection` | `toolu-orm-connection` | `LibsqlConnection`, `RusqliteConnection`, `PgConnection`, `toolu_orm_connection::PgTransaction`, `LanceDbConnection` | `run_migrate` and `get_status` on supported migration drivers; shared write-builder `.execute_on()` and your own SQL on all listed drivers |
+| `DbConnection` | `toolu-orm-connection` | `LibsqlConnection`, `RusqliteConnection`, `PgConnection`, `toolu_orm_connection::PgTransaction`, `LanceDbConnection` | `run_migrate` and `get_status` on supported migration drivers; shared SELECT `fetch_*_on`, write-builder `.execute_on()`, and your own SQL on all listed drivers |
 | `DbConnectionBlocking` | `toolu-orm-connection` | `RusqliteConnection`, `LanceDbConnection` | blocking migration/status APIs on rusqlite; your own SQL on either driver |
 | `Executor` | `toolu-orm-query` | `libsql::Connection`, `rusqlite::Connection`, `RusqliteConnection`, `tokio_postgres::Client`, `toolu_orm_query::transaction::Transaction` (libsql only), `toolu_orm_query::executor::PgTransaction` (Postgres only) | the query builders' `.execute()` and `fetch_*` |
 
@@ -15,7 +15,7 @@ implements `Executor`. The connection wrapper holds a deadpool transaction;
 the query wrapper holds a `tokio_postgres::Transaction`. Builders take the query
 crate's wrapper; functions accepting `DbConnection` take the connection crate's.
 
-`Executor` and the builders' execution/fetch methods are available only when
+`Executor` and the builders' legacy execution/fetch methods are available only when
 **exactly one** driver feature is enabled on `toolu-orm-query`. The connection
 crate can enable several drivers together. Its blocking trait also supports
 `run_migrate_blocking` and `get_status_blocking` without an async runtime.
@@ -28,7 +28,9 @@ fetch `RETURNING` rows. Unsupported structured Lance conflict policies and DML
 `RETURNING` produce named capability errors before driver execution. Built-in
 connections report their actual dialect; custom `DbConnection` implementations
 should override `dialect()` for runtime selection because its compatibility
-default remains `Dialect::CURRENT`.
+default is `Dialect::CURRENT`. `SelectBuilder` has async `fetch_all_on`,
+`fetch_one_on`, and `fetch_optional_on` through the same trait. They select the
+connection's dialect and typed row decoder in single- and mixed-driver builds.
 
 ## Lance extension and local namespace
 
@@ -140,8 +142,8 @@ through `get_typed`: `i64`, `f64`, `String`, `bool`, `Vec<u8>`, and `Option<T>`.
 Missing, NULL, or mismatched required fields report the column and expected Rust type.
 Batch SQL can create tables that persist after reopen, while unsupported statements
 return a typed query error. Lance derives work with the facade as the only
-dependency, including mixed-driver builds. Portable SELECT builders and
-migrations remain separate work. The
+dependency, including mixed-driver builds. Shared SELECT execution is described
+in the [portable reads scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-reads.md); migrations remain separate work. The
 [Lance connection scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-dbconnection.md)
 records the API limits and real tests.
 

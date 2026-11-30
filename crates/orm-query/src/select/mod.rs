@@ -9,6 +9,7 @@ mod grouping;
 mod join_clause;
 mod knn;
 mod ordering;
+mod portable_execute;
 mod projection;
 /// Relation-aware SELECT builder.
 pub mod relational;
