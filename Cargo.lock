@@ -3033,15 +3033,12 @@ dependencies = [
 name = "toolu-orm-macros"
 version = "0.12.0"
 dependencies = [
- "libsql",
  "proc-macro-crate",
  "proc-macro2",
  "quote",
- "rusqlite",
  "serde",
  "serde_json",
  "syn",
- "tokio-postgres",
  "toolu-orm-core",
  "toolu-orm-query",
  "trybuild",

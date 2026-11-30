@@ -12,16 +12,12 @@
 #   toolu-orm-facade-consumer  The decisive case. `toolu-orm` is its only
 #                              dependency, so in the rusqlite-only build
 #                              `tokio-postgres` is absent from its dependency
-#                              graph entirely — yet the derive, which emits a
-#                              postgres decoder naming `tokio_postgres::Row`
-#                              unconditionally, still compiles. That is the
-#                              token-dropping claim in `derived.rs`'s docs
-#                              under test rather than merely asserted.
+#                              graph entirely. The active macro arm uses
+#                              orm-core's rusqlite row type and drops the
+#                              other drivers' decoder blocks.
 #   toolu-orm-macros           The wider derive surface: `#[from_row(with)]`,
-#                              renamed columns, several structs. Its
-#                              dev-dependencies pull in all three driver
-#                              crates, so it cannot prove absence — it proves
-#                              the generated code itself type-checks.
+#                              renamed columns, several structs. Each build
+#                              type-checks the generated code for its drivers.
 #
 # `--all-targets` is what pulls in the tests that do the deriving; without it
 # this would build library code that never invokes the macro and prove nothing.

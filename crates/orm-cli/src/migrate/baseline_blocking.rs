@@ -1,11 +1,9 @@
 //! Blocking baseline APIs over [`DbConnectionBlocking`].
 
-use std::path::Path;
-
 use toolu_orm_connection::DbConnectionBlocking;
 use toolu_orm_core::dialect::Dialect;
-use toolu_orm_core::journal::Journal;
 
+use super::baseline::{entries_through, named_entries, read_journal};
 use super::error::MigrateError;
 use super::store::{
   ensure_migrations_table_blocking, get_applied_migrations_blocking, record_migration_blocking,
@@ -25,22 +23,7 @@ pub fn mark_applied_blocking(
 ) -> Result<u32, MigrateError> {
   let journal = read_journal(migrations_dir)?;
 
-  let unknown: Vec<&str> = names
-    .iter()
-    .copied()
-    .filter(|name| !journal.entries.iter().any(|entry| entry.name == *name))
-    .collect();
-  if !unknown.is_empty() {
-    return Err(MigrateError::NotInJournal(unknown.join(", ")));
-  }
-
-  let selected: Vec<(&str, &str)> = journal
-    .entries
-    .iter()
-    .filter(|entry| names.contains(&entry.name.as_str()))
-    .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
-    .collect();
-
+  let selected = named_entries(&journal, names)?;
   record_all(conn, &selected, dialect)
 }
 
@@ -57,28 +40,8 @@ pub fn mark_applied_through_blocking(
 ) -> Result<u32, MigrateError> {
   let journal = read_journal(migrations_dir)?;
 
-  let position = journal
-    .entries
-    .iter()
-    .position(|entry| entry.name == last_name)
-    .ok_or_else(|| MigrateError::NotInJournal(last_name.to_owned()))?;
-
-  let selected: Vec<(&str, &str)> = journal
-    .entries
-    .iter()
-    .take(position + 1)
-    .map(|entry| (entry.name.as_str(), entry.hash.as_str()))
-    .collect();
-
+  let selected = entries_through(&journal, last_name)?;
   record_all(conn, &selected, dialect)
-}
-
-fn read_journal(migrations_dir: &str) -> Result<Journal, MigrateError> {
-  let journal_path = Path::new(migrations_dir).join("_journal.json");
-  let journal_path_str = journal_path.to_str().ok_or_else(|| {
-    MigrateError::ReadFile(format!("{} is not valid UTF-8", journal_path.display()))
-  })?;
-  Journal::read_from_path(journal_path_str).map_err(|e| MigrateError::ReadFile(format!("{e}")))
 }
 
 /// Records `(name, hash)` pairs in one transaction, skipping those already in

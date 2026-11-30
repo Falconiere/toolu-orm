@@ -45,8 +45,12 @@ async fn seeded_client(
     }
   });
 
+  // The extension is database-wide, so parallel test processes share this lock.
   client
-    .batch_execute("CREATE EXTENSION IF NOT EXISTS vector")
+    .batch_execute(
+      "SELECT pg_advisory_xact_lock(hashtext('toolu-orm:install-vector')); \
+       CREATE EXTENSION IF NOT EXISTS vector",
+    )
     .await
     .map_err(|e| {
       format!("pgvector extension unavailable (need image pgvector/pgvector:pg16): {e}")
