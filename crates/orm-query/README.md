@@ -10,8 +10,13 @@ No driver is enabled by default. Enable exactly one of `libsql`, `rusqlite`, or
 rusqlite is synchronous. With zero or multiple driver features, builders and
 explicit `to_sql_for(Dialect::...)` rendering remain available, but legacy
 executors and fetch methods are not compiled. The `lancedb` feature can coexist
-with other drivers for rendering; it does not provide a Lance `Executor` in this
-crate.
+with other drivers; it uses `DbConnection` for typed reads, not a Lance `Executor`.
+
+`SelectBuilder` always provides async `fetch_all_on`, `fetch_one_on`, and
+`fetch_optional_on` through any `DbConnection`. The connection selects the SQL
+dialect and row decoder. Empty first-row reads return `DbError::NotFound` or
+`None`; query and row-mapping errors propagate as `DbError`. Legacy fetch
+methods keep their feature gates and `QueryError` behavior.
 
 `InsertBuilder`, `UpdateBuilder`, and `DeleteBuilder` always provide async
 `execute_on(&impl DbConnection) -> Result<u64, DbError>`. This shared write API

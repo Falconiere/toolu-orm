@@ -1,7 +1,8 @@
 # Select
 
-`SelectBuilder` renders a `SELECT` for SQLite, Postgres, or Lance and, when a
-single implemented driver is active, executes it.
+`SelectBuilder` renders a `SELECT` for SQLite, Postgres, or Lance. It executes
+typed reads through any selected `DbConnection`; legacy `Executor` fetch methods
+remain available when a single implemented driver is active.
 
 ```rust
 use toolu_orm_core::dialect::Dialect;
@@ -146,8 +147,23 @@ cover parameter order, identifier escaping, and the pinned Lance SQL matrix.
 
 ## Executing
 
-With exactly one driver feature active, the select gains its fetch methods.
-They take an `Executor`: `libsql::Connection`, `rusqlite::Connection`,
+Use async `fetch_all_on`, `fetch_one_on`, or `fetch_optional_on` with a
+`DbConnection`. The connection chooses both SQL dialect and row decoder, so one
+typed query function can read through PostgreSQL, SQLite, or Lance, including
+mixed-feature builds. These methods return `DbError`; an empty `fetch_one_on`
+returns `DbError::NotFound { table }`, while `fetch_optional_on` returns `None`.
+They preserve the first-row limit behavior described below. See the
+[shared SELECT scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-reads.md).
+
+```rust
+let all: Vec<User> = UsersTable::select_for::<User>()
+  .filter(users::org_id.eq("org123"))
+  .fetch_all_on(&conn)
+  .await?;
+```
+
+With exactly one driver feature active, the legacy fetch methods take an
+`Executor`: `libsql::Connection`, `rusqlite::Connection`,
 `tokio_postgres::Client`, or the supported query transaction wrapper.
 `toolu_orm_connection::RusqliteConnection` also implements `Executor` directly.
 For libsql's connection wrapper, pass `conn.inner_conn()`.
@@ -155,8 +171,8 @@ See [Connections](../drivers/index.md) and [Transactions](transactions.md).
 
 The builder asks its executor for `dialect()` and renders that dialect before
 execution. Built-in libsql and rusqlite executors select SQLite; the Postgres
-client and query transaction select Postgres. There is no production Lance
-executor in this crate yet. Shared write builders separately reject Lance
+client and query transaction select Postgres. Lance uses `DbConnection` for
+shared reads. Shared write builders separately reject Lance
 conflict policies and ordinary DML `RETURNING` before execution; see
 [Runtime capability checks](mutations.md#runtime-capability-checks).
 
@@ -181,11 +197,11 @@ let any: bool   = UsersTable::select().filter(users::org_id.eq("org123")).exists
 [`FromRow`](../schema/row-mapping.md); `count` and `exists` are not, they render
 the count/exists form of the query.
 
-With no limit or a nonnegative limit, `fetch_one` and `fetch_optional` send the
-bounded form of the query, so the database returns **at most one row** and at
-most one row is ever decoded —
-a match of ten thousand rows still costs one decode, and a row further down the
-result set that fails to decode cannot fail an otherwise valid first row.
+With no limit or a nonnegative limit, legacy first-row fetches and shared reads
+on PostgreSQL and SQLite request **at most one row**, so only one row is decoded.
+The pinned Lance extension drops filtered queries with `LIMIT 1`; shared Lance
+reads request up to two rows and return the first. A decoding error in the
+second Lance row can therefore fail a first-row read.
 Filters, `ORDER BY` and `OFFSET` are preserved; an explicit `.limit(0)` still
 yields no row, and an explicit positive limit still yields that page's first
 row. Use `fetch_all` when you want the whole result set.

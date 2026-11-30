@@ -250,40 +250,40 @@ LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-connection --no-default-features --features lancedb \
   -E 'binary(lancedb_row_test)' --success-output immediate
 
-# Keep the shared Lance write scenario registered in the real extension lane.
-listed_writes=$(cargo nextest list -p toolu-orm-query --features lancedb \
-  --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test --color never)
-actual=$(printf '%s\n' "$listed_writes" | awk '
-  /^toolu-orm-query::(portable_write_test|lance_update_test|lance_delete_test|lance_merge_test) / {
+# Keep shared Lance query scenarios registered in the real extension lane.
+listed_queries=$(cargo nextest list -p toolu-orm-query --features lancedb \
+  --test portable_read_test --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test --color never)
+actual=$(printf '%s\n' "$listed_queries" | awk '
+  /^toolu-orm-query::(portable_read_test|portable_write_test|lance_update_test|lance_delete_test|lance_merge_test) / {
     sub(/^toolu-orm-query::/, "")
     print
   }
 ' | sort)
 documented=$(awk -F'|' '
   $2 ~ /^[[:space:]]*lancedb-smoke[[:space:]]*$/ && \
-  $3 ~ /^[[:space:]]*(portable_write_test|lance_update_test|lance_delete_test|lance_merge_test)[[:space:]]*$/ {
+  $3 ~ /^[[:space:]]*(portable_read_test|portable_write_test|lance_update_test|lance_delete_test|lance_merge_test)[[:space:]]*$/ {
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $3)
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $4)
     print $3 " " $4
   }
-' docs/scenarios/portable-writes.md | sort)
+' docs/scenarios/portable-reads.md docs/scenarios/portable-writes.md | sort)
 if [[ -z "$actual" || -z "$documented" ]] || \
   ! diff -u <(printf '%s\n' "$documented") <(printf '%s\n' "$actual"); then
-  printf 'lancedb-smoke: shared write scenario docs and test names differ\n' >&2
+  printf 'lancedb-smoke: shared query scenario docs and test names differ\n' >&2
   exit 1
 fi
 
-# Shared write builders must execute against the attached Lance catalog.
+# Shared query builders must execute against the attached Lance catalog.
 cargo clippy -p toolu-orm-query --no-default-features --features lancedb \
-  --lib --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test -- -D warnings
+  --lib --test portable_read_test --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test -- -D warnings
 LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-query --no-default-features --features lancedb \
-  --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test --success-output immediate
+  --test portable_read_test --test portable_write_test --test lance_update_test --test lance_delete_test --test lance_merge_test --success-output immediate
 cargo clippy -p toolu-orm-query --no-default-features --features postgres,rusqlite,lancedb \
-  --lib --test lance_update_test --test lance_delete_test --test lance_merge_test -- -D warnings
+  --lib --test portable_read_test --test lance_update_test --test lance_delete_test --test lance_merge_test -- -D warnings
 LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-query --no-default-features --features postgres,rusqlite,lancedb \
-  --test lance_update_test --test lance_delete_test --test lance_merge_test --success-output immediate
+  --test portable_read_test --test lance_update_test --test lance_delete_test --test lance_merge_test --success-output immediate
 cargo nextest run -p toolu-orm-facade-consumer --features lancedb \
   --test facade_only_write_test
 
