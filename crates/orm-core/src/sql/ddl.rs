@@ -84,14 +84,21 @@ pub(crate) fn create_table_sql(table: &TableDef, dialect: Dialect) -> String {
   if dialect == Dialect::Lance {
     return "-- Lance migration SQL is unsupported; see issue #181".to_owned();
   }
-  create_table_sql_named(&table.name, table, dialect, true)
+  create_table_sql_named(&table.name, table, dialect, true, None)
 }
 
 /// Render one prevalidated ordinary Lance table without an existence guard.
 ///
 /// Schema callers must reject unsupported declarations before executing this SQL.
 pub fn create_lance_table_sql(table: &TableDef) -> String {
-  create_table_sql_named(&table.name, table, Dialect::Lance, false)
+  create_table_sql_named(&table.name, table, Dialect::Lance, false, None)
+}
+
+/// Render one prevalidated ordinary Lance table in the selected catalog.
+///
+/// The caller must validate `catalog` as an SQL identifier before execution.
+pub fn create_lance_table_sql_in_catalog(table: &TableDef, catalog: &str) -> String {
+  create_table_sql_named(&table.name, table, Dialect::Lance, false, Some(catalog))
 }
 
 /// `table`'s definition rendered under `name` instead of its own.
@@ -105,6 +112,7 @@ pub(crate) fn create_table_sql_named(
   table: &TableDef,
   dialect: Dialect,
   if_not_exists: bool,
+  catalog: Option<&str>,
 ) -> String {
   if let TableKind::Virtual { module, args } = &table.kind {
     return match dialect {
@@ -127,12 +135,16 @@ pub(crate) fn create_table_sql_named(
   }
   let cols = defs.join(",\n    ");
   let guard = if if_not_exists { "IF NOT EXISTS " } else { "" };
+  let target = catalog.map_or_else(
+    || format!("\"{name}\""),
+    |catalog| format!("\"{catalog}\".main.\"{name}\""),
+  );
   let strict = if table.strict && matches!(dialect, Dialect::Sqlite) {
     " STRICT"
   } else {
     ""
   };
-  format!("CREATE TABLE {guard}\"{name}\" (\n    {cols}\n){strict};")
+  format!("CREATE TABLE {guard}{target} (\n    {cols}\n){strict};")
 }
 
 /// Render a CREATE INDEX operation for existing dialects.

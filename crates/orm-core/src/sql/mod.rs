@@ -11,5 +11,5 @@ mod rebuild;
 mod translate;
 mod virtual_table;
 
-pub use ddl::create_lance_table_sql;
+pub use ddl::{create_lance_table_sql, create_lance_table_sql_in_catalog};
 pub use gen::{generate_sql, generate_sql_for};

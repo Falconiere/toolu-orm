@@ -2,7 +2,7 @@ use toolu_orm_core::{
   column::{ColumnDef, ColumnType, VectorElement},
   dialect::Dialect,
   diff::Operation,
-  sql::{create_lance_table_sql, generate_sql_for},
+  sql::{create_lance_table_sql, create_lance_table_sql_in_catalog, generate_sql_for},
   table::{TableDef, TableKind},
 };
 
@@ -54,6 +54,8 @@ fn lance_create_table_maps_portable_columns() {
     create_lance_table_sql(&table),
     "CREATE TABLE \"items\" (\n    \"id\" BIGINT,\n    \"label\" VARCHAR,\n    \"score\" DOUBLE,\n    \"payload\" BLOB,\n    \"active\" BOOLEAN,\n    \"embedding\" FLOAT[3]\n);"
   );
+  assert!(create_lance_table_sql_in_catalog(&table, "data")
+    .starts_with("CREATE TABLE \"data\".main.\"items\" ("));
   assert_eq!(
     generate_sql_for(&[Operation::CreateTable { table }], Dialect::Lance),
     "-- Lance migration SQL is unsupported; see issue #181"

@@ -3,7 +3,7 @@
 use toolu_orm_core::{
   column::{ColumnType, VectorElement},
   dialect::Dialect,
-  sql::create_lance_table_sql,
+  sql::create_lance_table_sql_in_catalog,
   table::TableSchema,
 };
 
@@ -21,8 +21,7 @@ impl LanceNamespace {
   /// creation diagnostic without changing an existing table.
   pub fn create_schema<T: TableSchema>(&self) -> Result<(), DbError> {
     let table = T::table_def();
-    let table_name =
-      quoted_identifier(&table.name).map_err(|error| DbError::Query(error.to_string()))?;
+    quoted_identifier(&table.name).map_err(|error| DbError::Query(error.to_string()))?;
     if !table.kind.is_ordinary()
       || table.strict
       || table.fts5_sync.is_some()
@@ -127,17 +126,11 @@ impl LanceNamespace {
         table.name
       )));
     }
-    let catalog =
-      quoted_identifier(&self.catalog).map_err(|error| DbError::Query(error.to_string()))?;
-    let sql = create_lance_table_sql(&table);
-    let prefix = format!("CREATE TABLE {table_name}");
-    let tail = sql
-      .strip_prefix(&prefix)
-      .ok_or_else(|| DbError::Query("unexpected Lance CREATE SQL".into()))?;
+    quoted_identifier(&self.catalog).map_err(|error| DbError::Query(error.to_string()))?;
     self
       .connection()
       .execute(
-        &format!("CREATE TABLE {catalog}.main.{table_name}{tail}"),
+        &create_lance_table_sql_in_catalog(&table, &self.catalog),
         [],
       )
       .map_err(|error| DbError::Query(error.to_string()))?;
