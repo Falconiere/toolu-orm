@@ -9,7 +9,10 @@ The Lance test also runs with `postgres,rusqlite,lancedb` features enabled to
 prove that mixed-feature compilation does not select the wrong row decoder.
 
 The real-data test inserts IDs and a SQL-looking Unicode label, then reads
-exactly the matching derived rows through a bound filter. An unmatched filter
+exactly the matching derived rows through a bound filter. One shared query
+projects typed columns, orders by ID, and returns the same two-row page after
+`LIMIT 2 OFFSET 1` on real PostgreSQL, rusqlite, libsql, and Lance sessions.
+An unmatched filter
 returns an empty vector or `None`, while `fetch_one_on` returns
 `DbError::NotFound { table }`. A missing table propagates `DbError::Query`.
 First-row calls preserve `LIMIT 0` as empty and negative limits as the selected
