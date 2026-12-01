@@ -6,8 +6,8 @@
 //! lane). Without the extension feature this binary is not built.
 
 use toolu_orm_connection::rusqlite_impl::RusqliteConnection;
-use toolu_orm_connection::DbConnectionBlocking;
-use toolu_orm_core::column::{Vector, VectorElement};
+use toolu_orm_connection::{DbConnection, DbConnectionBlocking};
+use toolu_orm_core::column::{Text, Vector, VectorElement};
 use toolu_orm_core::dialect::Dialect;
 use toolu_orm_core::diff::Operation;
 use toolu_orm_core::error::DbCoreError;
@@ -16,12 +16,14 @@ use toolu_orm_core::row::FromRow;
 use toolu_orm_core::sql::generate_sql_for;
 use toolu_orm_core::value::Value;
 use toolu_orm_core::vec0::{Vec0KeyType, Vec0Table};
+use toolu_orm_core::vector::{L2Hit, L2TopK};
 use toolu_orm_query::select::SelectBuilder;
 use toolu_orm_sqlite_vec_register as sqlite_vec_register;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const EMBEDDING: Column<Vector> = Column::new("memory_vec", "embedding");
+const MEMORY_ID: Column<Text> = Column::new("memory_vec", "memory_id");
 
 struct Hit {
   memory_id: String,
@@ -152,6 +154,27 @@ fn knn_returns_the_nearest_seeded_row_first() -> TestResult {
     mid.distance
   );
   assert!(near.distance < mid.distance);
+  Ok(())
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn portable_top_k_returns_nearest_ids_and_decoded_distances() -> TestResult {
+  let conn = seeded_conn()?;
+  let request = L2TopK::<4>::new(EMBEDDING, &[0.12, 0.0, 0.0, 0.0], 2, &[&MEMORY_ID])?;
+  let rows: Vec<Hit> = SelectBuilder::from_l2_top_k(&request, conn.dialect())?
+    .fetch_all_on(&conn)
+    .await?;
+  let hits = rows
+    .into_iter()
+    .map(|row| L2Hit::new(row.memory_id, row.distance))
+    .collect::<Result<Vec<_>, _>>()?;
+  assert_eq!(hits.len(), 2);
+  let near = hits.first().ok_or("missing near hit")?;
+  let mid = hits.get(1).ok_or("missing mid hit")?;
+  assert_eq!((near.row().as_str(), mid.row().as_str()), ("near", "mid"));
+  assert!((near.distance() - 0.02).abs() < 1e-5);
+  assert!((mid.distance() - 0.38).abs() < 1e-5);
+  assert!(near.distance() < mid.distance());
   Ok(())
 }
 

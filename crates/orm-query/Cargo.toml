@@ -401,6 +401,11 @@ name = "vec0_sqlite_vec_live_test"
 path = "tests/vec0_sqlite_vec_live_test.rs"
 required-features = ["sqlite-vec"]
 
+[[test]]
+name = "vec0_missing_extension_test"
+path = "tests/vec0_missing_extension_test.rs"
+required-features = ["sqlite-vec"]
+
 # Need a live Postgres (docker-compose.test.yaml) and the five-crate postgres
 # lane, which gives orm-core the postgres+libsql FromRow shape.
 [[test]]
