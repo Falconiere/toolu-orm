@@ -27,6 +27,7 @@ When adding or renaming a test, update its page.
 | [SQLite offset without limit](sqlite-offset-without-limit.md) | `.offset(n)` without `.limit(...)` renders `LIMIT -1 OFFSET ...` on SQLite instead of an invalid bare `OFFSET`, with correct parameter numbering; Postgres's standalone `OFFSET` stays unaffected. |
 | [Table aliases and JOIN predicates](table-aliases-and-joins.md) | `TableRef` aliases a table, `AliasedColumn` addresses its columns, `columns_qualified` / `column_as` project unambiguously, and an `ON` clause is an expression tree — self-joins, the same table joined twice, and a `LEFT JOIN` that keeps its unmatched rows. |
 | [Typed Lance joins](lancedb-typed-joins.md) | Existing INNER and LEFT JOIN builders fetch named rows from real Lance tables, including nullable unmatched rows and the ON versus WHERE predicate boundary. |
+| [Lance CTE and nested reads](lancedb-cte-nested.md) | Existing CTE, IN, EXISTS, and derived-table count forms run with ordered binds and typed rows on real Lance tables. |
 | [Filters](filters.md) | Every `Expr` operator executed against real rows, parameter numbering across filters, nested AND/OR, empty `in_list`. |
 | [Transactions](transactions.md) | Commit persists; rollback and drop discard; reads inside see own writes (libsql `run_transaction`, orm-query `PgTransaction`, connection `PgTransaction`). |
 | [Postgres connection](postgres-connection.md) | `PgDatabase` pool, `PgConnection`, error mapping with SQLSTATE, unreachable server, and the per-connection prepared-statement cache. |
