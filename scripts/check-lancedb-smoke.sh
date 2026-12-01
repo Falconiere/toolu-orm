@@ -221,7 +221,8 @@ documented=$(awk -F'|' '
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $4)
     print $3 " " $4
   }
-' docs/scenarios/lancedb-dbconnection.md docs/scenarios/lancedb-schema-create.md | sort)
+' docs/scenarios/lancedb-dbconnection.md docs/scenarios/lancedb-schema-create.md \
+  docs/scenarios/lancedb-schema-alter.md | sort)
 if [[ -z "$actual" || -z "$documented" ]] || \
   ! diff -u <(printf '%s\n' "$documented") <(printf '%s\n' "$actual"); then
   printf 'lancedb-smoke: facade-only Lance scenario docs and test names differ\n' >&2
@@ -248,6 +249,9 @@ cargo nextest run -p toolu-orm-facade-consumer \
 LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-facade-consumer --no-default-features --features lancedb \
   --test facade_only_lance_schema_test --success-output immediate
+LANCE_EXTENSION_PATH="$extension" cargo nextest run \
+  -p toolu-orm-facade-consumer --no-default-features --features lancedb \
+  --test facade_only_lance_alter_test --success-output immediate
 
 LANCE_EXTENSION_PATH="$extension" cargo nextest run \
   -p toolu-orm-connection --no-default-features --features lancedb \

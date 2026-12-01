@@ -117,7 +117,10 @@ Use `namespace.create_schema::<T>()` to create an ordinary table from a
 `TableSchema` declaration before converting the namespace into a session.
 The adapter rejects unsupported types, constraints, and defaults before
 CREATE. See the [schema creation scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-schema-create.md)
-for the supported declarations and error types.
+for the supported declarations and error types. Later, `add_column::<T>(column)`,
+`rename_column`, and `drop_column` change one column at a time and refuse type
+or vector-dimension changes before ALTER; see the
+[column ALTER scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-schema-alter.md).
 
 An absent,
 unreadable, or incompatible file returns the named
