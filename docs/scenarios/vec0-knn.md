@@ -15,7 +15,8 @@ ORM `vec0` DDL plus `SelectBuilder::knn` end-to-end (see
 live lane 2026-09-09.
 
 **Reading one:** [vec0 virtual tables](vec0-virtual-tables.md) declares the
-index; this page searches it.
+index; this page searches it. [Portable L2 top-k](portable-l2-top-k.md) reuses
+this MATCH / hidden-`k` path for its checked cross-backend request.
 
 ## What is proven
 
