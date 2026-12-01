@@ -65,6 +65,7 @@ see [Query composition](query-composition.md) for compound counts.
 - **`SUM` and `AVG` on Postgres return `numeric`** for a `bigint` argument, which the current row decoders do not map to a Rust scalar. `COUNT(*)`, `COUNT(DISTINCT …)`, `MAX` and `MIN` over a `bigint` stay `bigint`. So the Postgres suite asserts those four, and `SUM`/`AVG` are proven live on both SQLite drivers and rendered for both dialects.
 - **Integer division is the engine's.** `Scalar::sum(x) / Scalar::count_star()` renders `(SUM(x) / COUNT(*))`, and SQLite divides two integers as integers — 165 / 6 is 27, not 27.5, which is what `AVG` is for. libsql's decoder will not coerce that INTEGER into an `f64`, so the Rust field type has to match what the engine returned.
 - **`HAVING` should repeat the aggregate** rather than naming a projection's alias: SQLite resolves the alias, Postgres does not.
+- **Lance.** On an attached Lance namespace, `fetch_all_on` runs a grouped `COUNT(*)` with a bound `WHERE`, a bound `HAVING` and `ORDER BY` and decodes the groups through `#[derive(FromRow)]`. A `HAVING` no group passes returns an empty vector. The `WHERE` filter removes one group's second row, so a lost or misnumbered `WHERE` bind would bring that group back. Lance `DISTINCT` and grouped `count()`/`exists()` are not covered here.
 
 ## How to run
 
@@ -76,12 +77,15 @@ cargo nextest run -p toolu-orm-query --features rusqlite,sqlite-vec -E 'binary(r
 cargo nextest run -p toolu-orm-query --features libsql -E 'binary(libsql_grouping_test)'
 docker compose -f docker-compose.test.yaml up -d --wait
 TEST_DB_PORT=5434 cargo nextest run -p toolu-orm-query --features postgres -E 'binary(postgres_grouping_test)'
+LANCE_EXTENSION_PATH=<pinned extension> cargo nextest run -p toolu-orm-query --no-default-features --features lancedb --test lance_grouping_test
 ```
 
 ## Tests
 
 | Lane | Binary | Test |
 |---|---|---|
+| lancedb-smoke | lance_grouping_test | bound_having_returns_counted_groups_in_order |
+| lancedb-smoke | lance_grouping_test | having_that_no_group_passes_returns_empty |
 | default | scalar_expr_test | aggregates::a_plain_count_argument_carries_no_distinct_keyword |
 | default | scalar_expr_test | aggregates::aggregates_compose_with_arithmetic_and_comparisons |
 | default | scalar_expr_test | aggregates::an_aggregate_can_name_a_column_of_an_aliased_relation |
