@@ -206,7 +206,7 @@ impl LanceNamespace {
       .map(|_| ())
   }
 
-  fn has_table(&self, name: &str) -> Result<bool, LanceNamespaceError> {
+  pub(super) fn has_table(&self, name: &str) -> Result<bool, LanceNamespaceError> {
     Ok(
       self
         .list_tables()?
