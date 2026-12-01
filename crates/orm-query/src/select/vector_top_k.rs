@@ -32,7 +32,7 @@ impl SelectBuilder {
     Ok(
       Self::new(request.column().table)
         .columns_raw(request.projection())
-        .column_expr(&format!("({})::float8", distance.sql()), "distance")
+        .column_expr(distance.sql(), "distance")
         .order_by(OrderBy::alias_asc("distance"))
         .limit(request.k()),
     )

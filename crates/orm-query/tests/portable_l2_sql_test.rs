@@ -19,7 +19,8 @@ fn postgres_l2_request_renders_projection_distance_order_and_bound_limit() -> Re
   let request = L2TopK::<3>::new(EMBEDDING, &[0.0, 0.0, 0.0], 2, &[&ID, &LABEL])?;
   let (sql, params) =
     SelectBuilder::from_l2_top_k(&request, Dialect::Postgres)?.to_sql_for(Dialect::Postgres);
-  assert!(sql.starts_with("SELECT \"id\", \"label\", (\"items\".\"embedding\" <->"));
+  assert!(sql.starts_with("SELECT \"id\", \"label\", \"items\".\"embedding\" <->"));
+  assert!(!sql.contains("::float8"));
   assert!(sql.contains("AS \"distance\" FROM \"items\" ORDER BY \"distance\" ASC LIMIT $1"));
   assert_eq!(params, vec![Value::Integer(2)]);
   Ok(())
