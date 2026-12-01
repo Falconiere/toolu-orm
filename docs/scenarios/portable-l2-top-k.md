@@ -81,7 +81,7 @@ contract leaves ANN and filtered rankings to each backend, and numeric distances
 may vary with backend precision. Cosine and inner product are outside this L2
 contract.
 
-The constructor returns `DbCoreError::InvalidParameter` if the projection
+`SelectBuilder::from_l2_top_k` returns `DbCoreError::InvalidParameter` if the projection
 includes the reserved `distance` name. Lance currently returns
 `DbCoreError::PgVectorUnsupportedDialect` for a valid projection. The
 backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
