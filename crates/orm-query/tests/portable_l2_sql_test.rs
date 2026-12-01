@@ -28,10 +28,12 @@ fn postgres_l2_request_renders_projection_distance_order_and_bound_limit() -> Re
 #[test]
 fn postgres_l2_request_refuses_unsupported_or_ambiguous_projection() -> Result<(), DbCoreError> {
   let request = L2TopK::<3>::new(EMBEDDING, &[0.0, 0.0, 0.0], 2, &[&ID])?;
-  assert!(matches!(
-    SelectBuilder::from_l2_top_k(&request, Dialect::Sqlite),
-    Err(DbCoreError::PgVectorUnsupportedDialect { .. })
-  ));
+  for dialect in [Dialect::Sqlite, Dialect::Lance] {
+    assert!(matches!(
+      SelectBuilder::from_l2_top_k(&request, dialect),
+      Err(DbCoreError::PgVectorUnsupportedDialect { .. })
+    ));
+  }
   let ambiguous = L2TopK::<3>::new(EMBEDDING, &[0.0, 0.0, 0.0], 2, &[&DISTANCE])?;
   assert!(matches!(
     SelectBuilder::from_l2_top_k(&ambiguous, Dialect::Postgres),
