@@ -41,7 +41,7 @@ The `nearest_request` function above supplies the request.
 
 ```rust
 use toolu_orm::{
-    connection::{DbConnection, PgConnection},
+    connection::DbConnection,
     core::vector::L2Hit,
     query::select::SelectBuilder,
     FromRow,
@@ -54,7 +54,7 @@ struct NearestItem {
 }
 
 async fn nearest_items(
-    conn: &PgConnection,
+    conn: &impl DbConnection,
 ) -> Result<Vec<L2Hit<String>>, Box<dyn std::error::Error>> {
     let request = nearest_request()?;
     let rows: Vec<NearestItem> = SelectBuilder::from_l2_top_k(&request, conn.dialect())?
@@ -67,13 +67,25 @@ async fn nearest_items(
 }
 ```
 
-The live test returns exact distances on a table without an ANN index. The
+For SQLite through `toolu-orm`, enable its `rusqlite` feature, add
+`toolu-orm-sqlite-vec-register` as a direct dependency, and call `register()`
+before opening the connection. Direct `toolu-orm-query` users can enable its
+`sqlite-vec` feature; registration is still required.
+Create a `vec0` table with `id TEXT PRIMARY KEY`
+and `embedding FLOAT[3]`. The same `nearest_items` function uses the connection's
+SQLite dialect: `from_l2_top_k` delegates to the existing `knn_for` builder,
+which binds the query vector to `MATCH` and `k` to vec0's hidden scan parameter.
+It projects vec0's synthesized `distance` and orders it ascending. A persisted
+vec0 table queried without registration reports `no such module: vec0` through
+`DbError::Query`.
+
+The live tests return exact distances on tables without ANN indexes. The
 contract leaves ANN and filtered rankings to each backend, and numeric distances
 may vary with backend precision. Cosine and inner product are outside this L2
 contract.
 
-The constructor returns `DbCoreError::InvalidParameter` if the projection
-includes the reserved `distance` name. SQLite and Lance currently return
+`SelectBuilder::from_l2_top_k` returns `DbCoreError::InvalidParameter` if the projection
+includes the reserved `distance` name. Lance currently returns
 `DbCoreError::PgVectorUnsupportedDialect` for a valid projection. The
 backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
 [sqlite-vec KNN](vec0-knn.md).
@@ -87,4 +99,7 @@ backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
 | default | portable_l2_contract_test | hit_keeps_row_and_rejects_invalid_distance |
 | default | portable_l2_sql_test | postgres_l2_request_renders_projection_distance_order_and_bound_limit |
 | default | portable_l2_sql_test | postgres_l2_request_refuses_unsupported_or_ambiguous_projection |
+| default | portable_l2_sql_test | sqlite_l2_request_renders_match_k_projection_and_distance_order |
 | postgres | pgvector_postgres_test | portable_l2_top_k_reads_unindexed_nearest_hits_through_shared_connection |
+| rusqlite-only | vec0_sqlite_vec_live_test | portable_top_k_returns_nearest_ids_and_decoded_distances |
+| rusqlite-only | vec0_missing_extension_test | portable_top_k_reports_missing_sqlite_vec |

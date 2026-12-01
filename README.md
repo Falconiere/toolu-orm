@@ -510,8 +510,8 @@ Use `toolu_orm::core::vector::Vector::<3>::new(&[1.25, -2.5, 0.0])?` and convert
 
 `L2TopK<N>` and `L2Hit<T>` define the backend-neutral L2 request and result
 shape. [Portable L2 top-k](docs/scenarios/portable-l2-top-k.md) documents their
-validation and the PostgreSQL renderer through `SelectBuilder::from_l2_top_k`.
-SQLite and Lance renderers are separate follow-up work.
+validation and the PostgreSQL and sqlite-vec renderers through
+`SelectBuilder::from_l2_top_k`. Lance rendering is separate follow-up work.
 
 ---
 

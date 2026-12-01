@@ -1,7 +1,8 @@
-//! PostgreSQL rendering for the shared L2 top-k request.
+//! PostgreSQL and SQLite rendering for the shared L2 top-k request.
 
 use toolu_orm_core::{
-  dialect::Dialect, error::DbCoreError, expr::OrderBy, pgvector::PgVectorOps, vector::L2TopK,
+  dialect::Dialect, error::DbCoreError, expr::OrderBy, pgvector::PgVectorOps, value::Value, vec0,
+  vector::L2TopK,
 };
 
 use super::SelectBuilder;
@@ -9,9 +10,9 @@ use super::SelectBuilder;
 impl SelectBuilder {
   /// Render a checked L2 request for the selected backend.
   ///
-  /// PostgreSQL projects the requested columns and an `f64` `distance`, then
-  /// orders nearest first. Decode both with `FromRow` and validate distances
-  /// with `L2Hit::new` after `fetch_all_on`.
+  /// Projects the requested columns and an `f64` `distance`, then orders
+  /// nearest first. Decode both with `FromRow` and validate distances with
+  /// `L2Hit::new` after `fetch_all_on`.
   ///
   /// # Errors
   /// Refuses backends without a renderer and a projected column named
@@ -25,6 +26,21 @@ impl SelectBuilder {
         kind: "top-k",
         reason: "projected column distance conflicts with the result distance".into(),
       });
+    }
+    if dialect == Dialect::Sqlite {
+      let distance = vec0::distance_for(dialect)?;
+      return Ok(
+        Self::new(request.column().table)
+          .columns_raw(request.projection())
+          .column_expr(distance.sql(), "distance")
+          .knn_for(
+            dialect,
+            request.column(),
+            Value::vector(request.query().as_slice()),
+            request.k(),
+          )?
+          .order_by(distance),
+      );
     }
     let distance = request
       .column()

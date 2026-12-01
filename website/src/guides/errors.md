@@ -21,7 +21,7 @@ API also does not catch panics in caller-provided row decoders.
 | `Fts5UnsupportedDialect` / `Fts5InvalidArgument` | An FTS5 expression uses the wrong dialect or an invalid argument. |
 | `InvalidVec0Identifier` / `Vec0BitDistanceMetric` | A vec0 declaration has an unsupported identifier or a distance metric on a bit vector. |
 | `VectorDimension` | An embedding has the wrong number of elements. |
-| `InvalidParameter` | A checked input violates an API requirement, such as projecting the reserved `distance` name in a PostgreSQL L2 top-k query. |
+| `InvalidParameter` | A checked input violates an API requirement, such as projecting the reserved `distance` name in an L2 top-k query. |
 | `Vec0UnsupportedDialect` / `Vec0InvalidArgument` | A sqlite-vec expression uses the wrong dialect or an invalid argument. |
 | `PgFtsUnsupportedDialect` / `PgFtsInvalidArgument` | A Postgres full-text expression uses the wrong dialect or an invalid argument. |
 | `PgVectorUnsupportedDialect` / `PgVectorInvalidArgument` | A pgvector expression uses the wrong dialect or an invalid argument. |
