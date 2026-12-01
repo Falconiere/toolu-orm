@@ -524,6 +524,11 @@ path = "tests/lance_joins_test.rs"
 required-features = ["lancedb"]
 
 [[test]]
+name = "lance_composition_test"
+path = "tests/lance_composition_test.rs"
+required-features = ["lancedb"]
+
+[[test]]
 name = "capability_test"
 path = "tests/capability_test.rs"
 
