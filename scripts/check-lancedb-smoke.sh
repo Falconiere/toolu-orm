@@ -209,14 +209,14 @@ if ! listed_consumer=$(cargo nextest list -p toolu-orm-facade-consumer \
   exit 1
 fi
 actual=$(printf '%s\n' "$listed_consumer" | awk '
-  /^toolu-orm-facade-consumer::facade_only_lance_(session|schema)_test / {
+  /^toolu-orm-facade-consumer::facade_only_lance_(session|schema|alter)_test / {
     sub(/^toolu-orm-facade-consumer::/, "")
     print
   }
 ' | sort)
 documented=$(awk -F'|' '
   $2 ~ /^[[:space:]]*lancedb-smoke[[:space:]]*$/ && \
-  $3 ~ /^[[:space:]]*facade_only_lance_(session|schema)_test[[:space:]]*$/ {
+  $3 ~ /^[[:space:]]*facade_only_lance_(session|schema|alter)_test[[:space:]]*$/ {
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $3)
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", $4)
     print $3 " " $4
