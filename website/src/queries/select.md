@@ -127,6 +127,16 @@ one row: Postgres rejects multiple rows, while SQLite uses the first. See the
 [composition scenarios](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/query-composition.md)
 for recursive walks, correlated subqueries and table functions.
 
+## Lance L2 top-k
+
+`lance_l2_top_k_sql(&request)` renders a checked `L2TopK<N>` as one exact
+`lance_vector_search`. The dataset is the vector column's table name. The
+query vector is inlined as `FLOAT[N]` text, `k` is inlined, and
+`use_index = false` keeps the search exact. The result alias is `distance`.
+The string binds nothing, so execute it with an empty parameter list. A
+projected column named `distance` or `_distance` is refused before execution.
+ANN indexes and filtered top-k are not part of this statement.
+
 ## Rendering
 
 Every builder renders to `(String, Vec<Value>)`:
@@ -156,8 +166,9 @@ decoded distance through `L2Hit::new` before exposing it. A table without an
 ANN index still returns exact nearest rows. A projected source column named
 `distance` is refused because it would collide with the result field. SQLite
 requires a registered sqlite-vec extension and a `vec0` table; without the
-extension, the query reports `no such module: vec0`. Lance rendering remains
-pending. Filtered top-k ranking is separate follow-up work. The
+extension, the query reports `no such module: vec0`. Lance uses
+`lance_l2_top_k_sql` instead of `from_l2_top_k`. Filtered top-k ranking is
+separate follow-up work. The
 [portable L2 top-k scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-l2-top-k.md)
 shows the required database extension, table declaration, and Rust row type.
 

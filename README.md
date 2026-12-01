@@ -509,9 +509,11 @@ recreate, and re-embed in a hand-written migration.
 Use `toolu_orm::core::vector::Vector::<3>::new(&[1.25, -2.5, 0.0])?` and convert it into `Value` to retain checked vector semantics until binding. PostgreSQL stores pgvector, sqlite-vec stores little-endian f32 BLOBs, and Lance stores native `FLOAT[3]` through a bound array-text conversion. Length mismatches and nonfinite elements fail before a write. Legacy `Value::vector` remains SQLite-specific. See [checked portable vectors](docs/scenarios/portable-vectors.md) for decoding, required declarations and the L2 compatibility boundary.
 
 `L2TopK<N>` and `L2Hit<T>` define the backend-neutral L2 request and result
-shape. [Portable L2 top-k](docs/scenarios/portable-l2-top-k.md) documents their
-validation and the PostgreSQL and sqlite-vec renderers through
-`SelectBuilder::from_l2_top_k`. Lance rendering is separate follow-up work.
+shape. PostgreSQL and sqlite-vec render it with `SelectBuilder::from_l2_top_k`.
+Lance renders it with `lance_l2_top_k_sql` as one exact `lance_vector_search`
+(`use_index = false`) and binds no parameters.
+[Portable L2 top-k](docs/scenarios/portable-l2-top-k.md) documents the
+validation and these renderers.
 
 ---
 
