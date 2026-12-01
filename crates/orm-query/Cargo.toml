@@ -519,6 +519,11 @@ name = "portable_read_test"
 path = "tests/portable_read_test.rs"
 
 [[test]]
+name = "lance_joins_test"
+path = "tests/lance_joins_test.rs"
+required-features = ["lancedb"]
+
+[[test]]
 name = "capability_test"
 path = "tests/capability_test.rs"
 
