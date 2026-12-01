@@ -198,6 +198,10 @@ name = "vec0_knn_sql_test"
 path = "tests/vec0_knn_sql_test.rs"
 
 [[test]]
+name = "lance_fts_sql_test"
+path = "tests/lance_fts_sql_test.rs"
+
+[[test]]
 name = "integration_test"
 path = "tests/integration_test/mod.rs"
 required-features = ["libsql"]
@@ -530,6 +534,11 @@ path = "tests/merge_sql_test.rs"
 [[test]]
 name = "lance_merge_test"
 path = "tests/lance_merge_test/main.rs"
+required-features = ["lancedb"]
+
+[[test]]
+name = "lance_fts_test"
+path = "tests/lance_fts_test.rs"
 required-features = ["lancedb"]
 
 [[test]]

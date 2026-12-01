@@ -6,6 +6,8 @@ pub mod delete;
 pub mod error;
 /// INSERT query builder.
 pub mod insert;
+/// Bound Lance full-text search.
+pub mod lance_fts;
 /// Explicit native key-based MERGE with declared branch policies.
 pub mod merge;
 /// Relation-aware query builder.
