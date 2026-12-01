@@ -30,7 +30,8 @@ defaults before CREATE.
 auto-increment, and unique indexes return `DbError::UnsupportedCapability`
 before CREATE. Other indexes, virtual tables, STRICT declarations, and
 unsupported types such as UUID return `DbError::Query`. Lance migration
-generation still emits an unsupported-migration comment (issue #181).
+generation still emits an unsupported-migration comment (issue #181). To add,
+rename, or drop columns later, see [Lance column ALTER TABLE](lancedb-schema-alter.md).
 
 The real Lance test creates scalar and vector tables in a temporary directory,
 inserts rows, reopens the directory, and queries a scalar row with a shared

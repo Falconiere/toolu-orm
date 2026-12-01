@@ -2,7 +2,10 @@ use toolu_orm_core::{
   column::{ColumnDef, ColumnType, VectorElement},
   dialect::Dialect,
   diff::Operation,
-  sql::{create_lance_table_sql, create_lance_table_sql_in_catalog, generate_sql_for},
+  sql::{
+    add_lance_column_sql_in_catalog, create_lance_table_sql, create_lance_table_sql_in_catalog,
+    generate_sql_for,
+  },
   table::{TableDef, TableKind},
 };
 
@@ -68,5 +71,24 @@ fn lance_create_table_maps_portable_columns() {
   assert_eq!(
     generate_sql_for(&[Operation::CreateTable { table }], Dialect::Lance),
     "-- Lance migration SQL is unsupported; see issue #181"
+  );
+}
+
+#[test]
+fn lance_add_column_renders_catalog_target() {
+  assert_eq!(
+    add_lance_column_sql_in_catalog("items", &column("note", ColumnType::Text), "data"),
+    "ALTER TABLE \"data\".main.\"items\" ADD COLUMN \"note\" VARCHAR;"
+  );
+  let vector = column(
+    "embedding",
+    ColumnType::Vector {
+      element: VectorElement::Float,
+      dim: 4,
+    },
+  );
+  assert_eq!(
+    add_lance_column_sql_in_catalog("it\"ems", &vector, "da\"ta"),
+    "ALTER TABLE \"da\"\"ta\".main.\"it\"\"ems\" ADD COLUMN \"embedding\" FLOAT[4];"
   );
 }

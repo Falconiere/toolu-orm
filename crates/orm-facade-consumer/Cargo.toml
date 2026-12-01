@@ -92,3 +92,8 @@ path = "tests/portable_l2_contract_test.rs"
 name = "facade_only_lance_from_row_test"
 path = "tests/facade_only_lance_from_row_test.rs"
 required-features = ["lancedb"]
+
+[[test]]
+name = "facade_only_lance_alter_test"
+path = "tests/facade_only_lance_alter_test.rs"
+required-features = ["lancedb"]

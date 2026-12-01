@@ -3,6 +3,8 @@
 use duckdb::Connection;
 use std::path::Path;
 
+mod alter;
+mod column_rules;
 mod namespace;
 mod schema;
 mod session;

@@ -1,13 +1,10 @@
 //! Schema-driven creation of one ordinary Lance table.
 
 use toolu_orm_core::{
-  column::{ColumnType, VectorElement},
-  dialect::Dialect,
-  sql::create_lance_table_sql_in_catalog,
-  table::TableSchema,
+  dialect::Dialect, sql::create_lance_table_sql_in_catalog, table::TableSchema,
 };
 
-use super::{namespace::LanceNamespace, sql::quoted_identifier};
+use super::{column_rules::check_lance_column, namespace::LanceNamespace, sql::quoted_identifier};
 use crate::{Capability, DbError, require_capabilities};
 
 impl LanceNamespace {
@@ -52,7 +49,6 @@ impl LanceNamespace {
     }
     let mut names: Vec<String> = Vec::with_capacity(table.columns.len());
     for column in &table.columns {
-      quoted_identifier(&column.name).map_err(|error| DbError::Query(error.to_string()))?;
       let folded = column.name.to_ascii_lowercase();
       if names.contains(&folded) {
         return Err(DbError::Query(format!(
@@ -61,59 +57,7 @@ impl LanceNamespace {
         )));
       }
       names.push(folded);
-      if column.primary_key || column.autoincrement {
-        require_capabilities(Dialect::Lance, &[Capability::PrimaryKey])?;
-      }
-      if column.unique {
-        require_capabilities(Dialect::Lance, &[Capability::UniqueConstraint])?;
-      }
-      if column.not_null {
-        require_capabilities(Dialect::Lance, &[Capability::NotNull])?;
-      }
-      if column.references.is_some() || column.on_delete.is_some() || column.on_update.is_some() {
-        require_capabilities(Dialect::Lance, &[Capability::ForeignKey])?;
-      }
-      if column.check.is_some() {
-        require_capabilities(Dialect::Lance, &[Capability::CheckConstraint])?;
-      }
-      if column.default.is_some() {
-        return Err(DbError::Query(format!(
-          "Lance does not apply declared defaults on omitted inserts: {}",
-          column.name
-        )));
-      }
-      match &column.column_type {
-        ColumnType::Text
-        | ColumnType::Varchar(_)
-        | ColumnType::Char(_)
-        | ColumnType::Integer
-        | ColumnType::BigInt
-        | ColumnType::SmallInt
-        | ColumnType::Real
-        | ColumnType::Blob
-        | ColumnType::Boolean => {},
-        ColumnType::Vector {
-          element: VectorElement::Float,
-          dim,
-        } if *dim > 0 => {},
-        unsupported @ (ColumnType::Uuid
-        | ColumnType::Timestamp
-        | ColumnType::Date
-        | ColumnType::Time
-        | ColumnType::Json
-        | ColumnType::Serial
-        | ColumnType::BigSerial
-        | ColumnType::Jsonb
-        | ColumnType::Numeric
-        | ColumnType::Array(_)
-        | ColumnType::Vector { .. }
-        | _) => {
-          return Err(DbError::Query(format!(
-            "unsupported Lance column type or default for {}: {unsupported:?}",
-            column.name
-          )));
-        },
-      }
+      check_lance_column(column)?;
     }
     if self
       .list_tables()

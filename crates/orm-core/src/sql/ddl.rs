@@ -102,6 +102,18 @@ pub fn create_lance_table_sql_in_catalog(table: &TableDef, catalog: &str) -> Str
   create_table_sql_named(&table.name, table, Dialect::Lance, false, Some(catalog))
 }
 
+/// Render one prevalidated nullable Lance column addition in the selected catalog.
+///
+/// The caller must validate `table`, `catalog`, and `column` before execution.
+pub fn add_lance_column_sql_in_catalog(table: &str, column: &ColumnDef, catalog: &str) -> String {
+  format!(
+    "ALTER TABLE {}.main.{} ADD COLUMN {};",
+    quote_ident(catalog),
+    quote_ident(table),
+    column_def_sql(column, false, Dialect::Lance)
+  )
+}
+
 /// `table`'s definition rendered under `name` instead of its own.
 ///
 /// The SQLite table rebuild needs the identical rendering — STRICT, composite
