@@ -85,10 +85,31 @@ may vary with backend precision. Cosine and inner product are outside this L2
 contract.
 
 `SelectBuilder::from_l2_top_k` returns `DbCoreError::InvalidParameter` if the projection
-includes the reserved `distance` name. Lance currently returns
-`DbCoreError::PgVectorUnsupportedDialect` for a valid projection. The
+includes the reserved `distance` name. Lance returns
+`DbCoreError::PgVectorUnsupportedDialect` from this constructor: Lance search is
+`lance_l2_top_k_sql`, not `from_l2_top_k`. The
 backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
 [sqlite-vec KNN](vec0-knn.md).
+
+`toolu_orm_query::select::lance_l2_top_k_sql` renders the same request as one
+exact `lance_vector_search`. The dataset string is the vector column's table,
+either a namespace name such as `data.main.items` or a path the extension
+accepts. The query vector is `VectorValue::array_text` cast to `FLOAT[N]`,
+`k` is the checked limit, and `use_index = false` selects the exact path. The
+statement projects the requested columns and `_distance` as `distance`, ordered
+ascending, and binds no parameters. A projected name of `distance` or
+`_distance` is refused before execution. For table `data.main.items`, column
+`embedding`, query `[0.0, 0.0]`, `k = 2`, and projected `id`:
+
+```sql
+SELECT "id", "_distance" AS "distance"
+FROM lance_vector_search('data.main.items', 'embedding', [0,0]::FLOAT[2], k = 2, use_index = false)
+ORDER BY "_distance" ASC
+```
+
+`[0,0]` is the array text of those elements. The statement creates no ANN
+index and has no `filter` argument. Filtered top-k stays a separate issue.
+Existing `PgVectorOps` and `SelectBuilder::knn` remain available.
 
 ## Tests
 
@@ -103,3 +124,8 @@ backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
 | postgres | pgvector_postgres_test | portable_l2_top_k_reads_unindexed_nearest_hits_through_shared_connection |
 | rusqlite-only | vec0_sqlite_vec_live_test | portable_top_k_returns_nearest_ids_and_decoded_distances |
 | rusqlite-only | vec0_missing_extension_test | portable_top_k_reports_missing_sqlite_vec |
+| default | lance_l2_sql_test | exact_search_renders_array_text_limit_and_distance |
+| default | lance_l2_sql_test | negative_query_vector_is_inlined_as_array_text |
+| default | lance_l2_sql_test | malformed_lists_are_refused_and_signed_numbers_are_kept |
+| default | lance_l2_sql_test | quoted_dataset_is_escaped_and_distance_projection_is_refused |
+| lancedb-smoke | lance_l2_search_test | unindexed_top_k_returns_nearest_ids_and_distances |

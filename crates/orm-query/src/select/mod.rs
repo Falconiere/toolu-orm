@@ -8,6 +8,7 @@ mod cte;
 mod grouping;
 mod join_clause;
 mod knn;
+mod lance_top_k;
 mod ordering;
 mod portable_execute;
 mod projection;
@@ -26,4 +27,5 @@ cfg_single_backend! {
 
 pub use builder::SelectBuilder;
 pub use cte::Cte;
+pub use lance_top_k::{is_numeric_list, lance_l2_top_k_sql};
 pub use relational::{RelationColumn, RelationConfig, RelationalSelectBuilder};
