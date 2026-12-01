@@ -76,6 +76,8 @@ The two SQLite suites additionally run the exact production anchor, `FROM json_e
 
 An arm contributes its select list, source, joins, `WHERE`, `GROUP BY` and `HAVING`. Its own `ORDER BY` / `LIMIT` / `OFFSET` are **not** rendered — SQL has no place for them on an individual arm — and its own CTEs are **hoisted** into the compound's single `WITH` prefix, because dropping them would leave the arm naming a relation nothing declared.
 
+**Lance.** On an attached Lance namespace, `fetch_all_on` runs `union` and `union_all` and decodes the merged rows through `#[derive(FromRow)]`: the row both arms return appears once under `UNION` and twice under `UNION ALL`. Each arm binds its own value, rendered as `?1` then `?2` in arm order, and swapping the two values returns a different row set. A compound `ORDER BY` output alias with `LIMIT` bounds the merged set. `INTERSECT` and `EXCEPT` have no builder.
+
 ### Subqueries
 
 | Built from | SQL | Rows |
@@ -165,12 +167,16 @@ cargo nextest run -p toolu-orm-query --features rusqlite,sqlite-vec -E 'binary(r
 cargo nextest run -p toolu-orm-query --features libsql -E 'binary(libsql_composition_test)'
 docker compose -f docker-compose.test.yaml up -d --wait
 TEST_DB_PORT=5434 cargo nextest run -p toolu-orm-query --features postgres -E 'binary(postgres_composition_test)'
+LANCE_EXTENSION_PATH=<pinned extension> cargo nextest run -p toolu-orm-query --no-default-features --features lancedb --test lance_union_test
 ```
 
 ## Tests
 
 | Lane | Binary | Test |
 |---|---|---|
+| lancedb-smoke | lance_union_test | each_arm_reads_its_own_bind |
+| lancedb-smoke | lance_union_test | order_and_limit_bound_the_whole_compound |
+| lancedb-smoke | lance_union_test | union_collapses_the_shared_row_and_union_all_keeps_it |
 | default | composition_sql_test | bind_order::every_binding_clause_numbers_in_render_order_on_sqlite |
 | default | composition_sql_test | bind_order::the_counted_form_of_the_same_statement_stays_self_consistent |
 | default | composition_sql_test | bind_order::the_placeholder_indices_run_from_one_with_no_gap_or_repeat |
