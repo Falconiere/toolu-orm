@@ -67,8 +67,11 @@ async fn nearest_items(
 }
 ```
 
-For SQLite, enable `rusqlite` and `sqlite-vec`, register sqlite-vec before
-opening the connection, and create a `vec0` table with `id TEXT PRIMARY KEY`
+For SQLite through `toolu-orm`, enable its `rusqlite` feature, add
+`toolu-orm-sqlite-vec-register` as a direct dependency, and call `register()`
+before opening the connection. Direct `toolu-orm-query` users can enable its
+`sqlite-vec` feature; registration is still required.
+Create a `vec0` table with `id TEXT PRIMARY KEY`
 and `embedding FLOAT[3]`. The same `nearest_items` function uses the connection's
 SQLite dialect: `from_l2_top_k` delegates to the existing `knn_for` builder,
 which binds the query vector to `MATCH` and `k` to vec0's hidden scan parameter.
