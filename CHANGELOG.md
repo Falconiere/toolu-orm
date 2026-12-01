@@ -7,6 +7,140 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0](https://github.com/Falconiere/toolu-orm/compare/v0.12.0...v0.13.0) - 2026-12-01
+
+### `toolu-orm-cli`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm-query`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(query)* run bound Lance full-text search ([#285](https://github.com/Falconiere/toolu-orm/pull/285))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- *(query)* run typed GROUP BY and HAVING on real Lance ([#290](https://github.com/Falconiere/toolu-orm/pull/290))
+- *(query)* cover typed Lance joins ([#289](https://github.com/Falconiere/toolu-orm/pull/289))
+- *(query)* cover portable Lance select paging ([#283](https://github.com/Falconiere/toolu-orm/pull/283))
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm-macros`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm-connection`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(lancedb)* add, rename and drop columns safely ([#288](https://github.com/Falconiere/toolu-orm/pull/288))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm-sqlite-vec-register`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
+### `toolu-orm-core`
+
+#### Added
+- *(query)* render portable L2 top-k as Lance SQL ([#286](https://github.com/Falconiere/toolu-orm/pull/286))
+- *(lancedb)* add, rename and drop columns safely ([#288](https://github.com/Falconiere/toolu-orm/pull/288))
+- *(vector)* render portable top-k with sqlite-vec ([#287](https://github.com/Falconiere/toolu-orm/pull/287))
+- *(vector)* render portable L2 top-k on pgvector ([#284](https://github.com/Falconiere/toolu-orm/pull/284))
+- *(lancedb)* create supported tables from schema declarations ([#277](https://github.com/Falconiere/toolu-orm/pull/277))
+- *(vector)* define portable L2 top-k contract ([#275](https://github.com/Falconiere/toolu-orm/pull/275))
+- *(query)* execute portable SELECT through selected session ([#274](https://github.com/Falconiere/toolu-orm/pull/274))
+- *(rows)* derive FromRow for Lance results ([#258](https://github.com/Falconiere/toolu-orm/pull/258))
+- *(core)* encode checked f32 vectors for three backends ([#164](https://github.com/Falconiere/toolu-orm/pull/164)) ([#263](https://github.com/Falconiere/toolu-orm/pull/263))
+
+#### Fixed
+- *(sqlite)* patch SQLite and refresh review workflows ([#271](https://github.com/Falconiere/toolu-orm/pull/271))
+
+#### Other
+- Trim ORM dependencies, share migration and test code, and rename agent instructions ([#272](https://github.com/Falconiere/toolu-orm/pull/272))
+
 ## [0.12.0](https://github.com/Falconiere/toolu-orm/compare/v0.11.0...v0.12.0) - 2026-09-28
 
 ### `toolu-orm-cli`
