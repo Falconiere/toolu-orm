@@ -236,3 +236,24 @@ On the rusqlite driver these methods are synchronous — same names, no `.await`
 > Multiple driver features on `toolu-orm-query` disable the executor: the
 > builders and `to_sql_for` still work, `fetch_*` is not compiled. See
 > [Installation](../getting-started/installation.md).
+
+## Lance keyword search
+
+`toolu_orm::query::lance_fts::LanceFts` runs Lance's `lance_fts` full-text
+search through a `DbConnection`. The table, text column, query text and hit
+limit are bound parameters, and hits return best first by Lance's `_score`,
+which the row type declares:
+
+```rust
+#[derive(FromRow)]
+struct Hit { id: i64, _score: f64 }
+
+let hits: Vec<Hit> = LanceFts::new(&docs::body, "O'Brien", 10, &[&docs::id])?
+  .fetch_on(&conn)
+  .await?;
+```
+
+A nonpositive limit or a projected column from another table is refused before
+SQL; a non-text or missing column returns the extension's `DbError::Query`
+naming it. It does not manage indexes and is Lance-only. See the
+[Lance full-text scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/lancedb-full-text-search.md).

@@ -74,5 +74,6 @@ When adding or renaming a test, update its page.
 | [Rust DuckDB–Lance SQL matrix](lancedb-sql-matrix.md) | Builder-generated SELECT and DML forms with bound values against real local Lance tables, including unsupported write errors and parity references. |
 | [Session-selected query dialect](session-selected-dialect.md) | One builder rendered for SQLite, PostgreSQL, and Lance; existing executors supply their dialect and a mixed-feature test keeps Lance independent of `CURRENT`. |
 | [LanceDB scalar result decoding](lancedb-scalar-decoding.md) | Typed fields and column-level conversion errors on real Lance rows. |
+| [LanceDB bound full-text search](lancedb-full-text-search.md) | Typed `lance_fts` with bound table, column, text and limit on real Lance tables: hits by descending `_score`, quoted text as data, and the column-named error for a non-text column. |
 
 - [Shared write execution](portable-writes.md) — connection-selected INSERT, UPDATE, DELETE.
