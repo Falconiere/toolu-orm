@@ -4,10 +4,10 @@
 //! existing column is never re-added under a new type: every refusal happens
 //! before any ALTER runs and leaves rows and columns unchanged.
 
-use toolu_orm_core::{sql::add_lance_column_sql_in_catalog, table::TableSchema};
+use toolu_orm_core::{dialect::Dialect, sql::add_lance_column_sql_in_catalog, table::TableSchema};
 
 use super::{column_rules::check_lance_column, namespace::LanceNamespace, sql::quoted_identifier};
-use crate::DbError;
+use crate::{Capability, DbError, require_capabilities};
 
 impl LanceNamespace {
   /// Add the nullable column `column` declared by `T` to its existing table.
@@ -17,7 +17,8 @@ impl LanceNamespace {
   /// # Errors
   /// Returns a capability refusal or a validation error before mutation when
   /// `T` does not declare `column`, the table is absent, the declaration is
-  /// unsupported, or the name already exists. Changing an existing column's
+  /// unsupported (including a table-level key or index covering `column`), or
+  /// the name already exists. Changing an existing column's
   /// type or vector dimension requires the replacement-column workflow: add a
   /// new column, copy values with UPDATE, drop the old column, then rename.
   pub fn add_column<T: TableSchema>(&self, column: &str) -> Result<(), DbError> {
@@ -30,6 +31,29 @@ impl LanceNamespace {
         DbError::Query(format!("column {column} is not declared on {}", table.name))
       })?;
     check_lance_column(definition)?;
+    if table.primary_key.iter().any(|name| name == column) {
+      require_capabilities(Dialect::Lance, &[Capability::PrimaryKey])?;
+    }
+    if table
+      .foreign_keys
+      .iter()
+      .any(|key| key.columns.iter().any(|name| name == column))
+    {
+      require_capabilities(Dialect::Lance, &[Capability::ForeignKey])?;
+    }
+    let indexes: Vec<_> = table
+      .indexes
+      .iter()
+      .filter(|index| index.columns.iter().any(|part| part.name == column))
+      .collect();
+    if indexes.iter().any(|index| index.unique) {
+      require_capabilities(Dialect::Lance, &[Capability::UniqueIndex])?;
+    }
+    if !indexes.is_empty() {
+      return Err(DbError::Query(
+        "Lance indexes are created separately".into(),
+      ));
+    }
     if self.has_column(&table.name, column)? {
       return Err(DbError::Query(format!(
         "Lance column already exists: {column}; to change its type or vector dimension, add a \

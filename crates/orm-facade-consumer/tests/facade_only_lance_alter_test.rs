@@ -79,6 +79,16 @@ impl TableSchema for VectorItems {
   }
 }
 
+struct KeyedNoteItems;
+
+impl TableSchema for KeyedNoteItems {
+  fn table_def() -> TableDef {
+    let mut table = ItemsWithNote::table_def();
+    table.primary_key = vec!["note".into()];
+    table
+  }
+}
+
 struct WideVectorItems;
 
 impl TableSchema for WideVectorItems {
@@ -218,6 +228,14 @@ fn facade_alter_targets_attached_catalog_after_use_changes() -> Result<(), Box<d
   let namespace = open(&directory)?;
   namespace.create_schema::<Items>()?;
   namespace.connection().execute_batch("USE memory")?;
+  assert!(matches!(
+    namespace.add_column::<KeyedNoteItems>("note"),
+    Err(DbError::UnsupportedCapability {
+      capability: Capability::PrimaryKey,
+      ..
+    })
+  ));
+  assert_eq!(columns(&namespace, "items")?, ["id", "label"]);
   namespace.add_column::<ItemsWithNote>("note")?;
   assert_eq!(columns(&namespace, "items")?, ["id", "label", "note"]);
   drop(namespace);

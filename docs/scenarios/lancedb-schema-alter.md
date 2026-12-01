@@ -14,8 +14,10 @@ refusal leaves the table's rows and columns unchanged.
 declaration that gains a field adds exactly that column. The column is nullable
 and existing rows read it as NULL. It accepts the same column types as
 [schema creation](lancedb-schema-create.md). Constraints (`PRIMARY KEY`,
-`UNIQUE`, `NOT NULL`, foreign keys, checks) return
-`DbError::UnsupportedCapability`. Defaults, unsupported types, and invalid
+`UNIQUE`, `NOT NULL`, foreign keys, checks), including a table-level primary
+key, foreign key, or unique index covering the column, return
+`DbError::UnsupportedCapability`; another index covering it returns
+`DbError::Query` because Lance indexes are created separately. Defaults, unsupported types, and invalid
 identifiers return `DbError::Query`. The statement names the attached catalog,
 so a later `USE memory` does not redirect it. Name lookups ignore case, as
 DuckDB does.
@@ -50,6 +52,7 @@ Run the fixtures with `bash scripts/check-lancedb-smoke.sh`.
 The first Lance test adds a nullable column to a populated table and checks,
 after a reopen, that the old row reads NULL in it. It then renames and drops
 that column, again across reopens. It also checks that NOT NULL, duplicate-name,
-rename-collision, and absent-column requests are refused. The second stores a
+rename-collision, and absent-column requests are refused. The catalog test also
+refuses a column that `T` places in a table-level primary key. The second stores a
 `FLOAT[3]` vector, is refused a `FLOAT[4]` request, and still reads the
 original vector type and value after a reopen.
