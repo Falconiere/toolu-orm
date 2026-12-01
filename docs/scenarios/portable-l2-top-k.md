@@ -30,24 +30,53 @@ database column with a different dimension remains an execution error.
 `L2Hit::new` rejects negative and nonfinite decoded distances as row-mapping
 errors.
 
-PostgreSQL now renders this request with
+PostgreSQL renders this request with
 `SelectBuilder::from_l2_top_k(&request, conn.dialect())`. It selects the
 requested fields plus a `f64` `distance` field, orders by pgvector's `<->`
-distance ascending, and binds `k` as `LIMIT`. Fetch through the shared
-`DbConnection` path with `fetch_all_on`; a derived `FromRow` type can decode
-the projected fields and `distance`, then `L2Hit::new` validates each result.
-The live test uses a table without an ANN index and returns exact distances.
-An output column named `distance` is reserved, so projecting a source column
-with that name is refused before execution. SQLite and Lance renderers remain
-separate issues; those dialects currently return a typed error from this
-constructor. See [pgvector KNN](pgvector-knn.md) and
-[sqlite-vec KNN](vec0-knn.md) for the existing backend-specific APIs. Existing `PgVectorOps` and
-`SelectBuilder::knn` remain available. PostgreSQL uses pgvector, SQLite's
-three-backend acceptance leg uses rusqlite with sqlite-vec, and Lance stores
-native `FLOAT[N]` arrays. Exact versus approximate nearest-neighbor search is
-a backend property. Numeric distances may differ slightly with backend
-precision, and this contract does not promise identical ANN or filtered
-rankings. Cosine and inner product are outside the portable contract.
+distance ascending, and binds `k` as `LIMIT`. The query vector is rendered as
+a checked pgvector literal. To run this example, enable the `postgres` feature
+on `toolu-orm`, install the `vector` extension in the database, and use a
+table declared as `items (id text PRIMARY KEY, embedding vector(3) NOT NULL)`.
+The `nearest_request` function above supplies the request.
+
+```rust
+use toolu_orm::{
+    connection::{DbConnection, PgConnection},
+    core::vector::L2Hit,
+    query::select::SelectBuilder,
+    FromRow,
+};
+
+#[derive(FromRow)]
+struct NearestItem {
+    id: String,
+    distance: f64,
+}
+
+async fn nearest_items(
+    conn: &PgConnection,
+) -> Result<Vec<L2Hit<String>>, Box<dyn std::error::Error>> {
+    let request = nearest_request()?;
+    let rows: Vec<NearestItem> = SelectBuilder::from_l2_top_k(&request, conn.dialect())?
+        .fetch_all_on(conn)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| L2Hit::new(row.id, row.distance))
+        .collect::<Result<_, _>>()?)
+}
+```
+
+The live test returns exact distances on a table without an ANN index. The
+contract leaves ANN and filtered rankings to each backend, and numeric distances
+may vary with backend precision. Cosine and inner product are outside this L2
+contract.
+
+The constructor returns `DbCoreError::InvalidParameter` if the projection
+includes the reserved `distance` name. SQLite and Lance currently return
+`DbCoreError::PgVectorUnsupportedDialect` for a valid projection. The
+backend-specific APIs are documented in [pgvector KNN](pgvector-knn.md) and
+[sqlite-vec KNN](vec0-knn.md).
 
 ## Tests
 

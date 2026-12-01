@@ -48,9 +48,10 @@ expose. `PgConfig` has no `Default` implementation: set this field explicitly.
 sets five pool connections and disables TLS. See
 [Testing](../guides/testing.md).
 
-`PgConnection` supports `DbConnection` methods but does not expose an
-`Executor` for query builders. Builders use a `tokio_postgres::Client` you open
-separately, or the query crate's `PgTransaction` shown below.
+`PgConnection` supports shared builder methods such as `fetch_all_on` through
+`DbConnection`, including [pgvector L2 top-k](../queries/select.md#executing).
+Legacy `Executor` methods use a separate `tokio_postgres::Client` or the query
+crate's `PgTransaction` shown below.
 
 The pooled connection's `execute_sql` and `query_map` reuse prepared statements
 per connection, including inside its transactions. An execution error evicts

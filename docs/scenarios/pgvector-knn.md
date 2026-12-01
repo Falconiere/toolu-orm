@@ -11,6 +11,9 @@ unrelated.
 
 ## What is proven
 
+For checked Euclidean top-k searches through `DbConnection`, see
+[portable L2 top-k](portable-l2-top-k.md) for `SelectBuilder::from_l2_top_k`.
+
 ### The shape that motivated this
 
 ```rust
@@ -31,9 +34,8 @@ SELECT "id", "items"."embedding" <-> '[0.1,0.2,0.3]'::vector AS "distance"
  LIMIT $1
 ```
 
-The query vector is embedded as a SQL literal (finite `&[f32]` only) because
-select-list / `ORDER BY` carry no bind params today — same constraint as
-`pg_fts::ts_rank`. `LIMIT` remains bound. No `MATCH` / `"k"` appears.
+`PgVectorOps` renders the query vector as a SQL literal from a finite
+`&[f32]`. `LIMIT` is bound. No `MATCH` or hidden `k` column appears.
 
 ### Operators
 

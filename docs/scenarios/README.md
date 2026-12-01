@@ -19,7 +19,7 @@ When adding or renaming a test, update its page.
 | [Mutation parity](mutation-parity.md) | `RETURNING` on `UPDATE` and `DELETE`, plus `ON CONFLICT` index predicates and update guards. `ORDER BY`/`LIMIT` on those statements stay out: bundled SQLite is not built with `SQLITE_ENABLE_UPDATE_DELETE_LIMIT`. |
 | [Relational loads](relational-loads.md) | `with_many` / `with_one` fetch parent and children in one statement, including empty and null relations and declared binary (`BLOB` / `bytea`) columns. |
 | [Checked portable vectors](portable-vectors.md) | Dimension-checked finite f32 input and native pgvector, sqlite-vec and Lance round trips. |
-| [Portable L2 top-k](portable-l2-top-k.md) | Backend-neutral checked request and result shape; renderer and ANN boundaries. |
+| [Portable L2 top-k](portable-l2-top-k.md) | Checked request and result types, PostgreSQL SQL rendering, and exact nearest hits on an unindexed pgvector table. |
 | [Value round-trip](value-round-trip.md) | Every `Value` variant binds as a parameter and reads back unchanged. |
 | [Fetch semantics](fetch-semantics.md) | `fetch_one` / `fetch_optional` / `count` / `exists` and their empty, single, and multi-row behavior. |
 | [Shared SELECT execution](portable-reads.md) | One typed bound read through the selected PostgreSQL, SQLite, or Lance session, with first-row and empty-result behavior. |
