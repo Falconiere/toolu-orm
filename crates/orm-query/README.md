@@ -18,6 +18,10 @@ dialect and row decoder. Empty first-row reads return `DbError::NotFound` or
 `None`; query and row-mapping errors propagate as `DbError`. Legacy fetch
 methods keep their feature gates and `QueryError` behavior.
 
+`SelectBuilder::from_l2_top_k(&request, dialect)` renders a checked vector
+search for PostgreSQL. Use it with `fetch_all_on` on a pgvector-enabled
+connection. See [portable L2 top-k](../../docs/scenarios/portable-l2-top-k.md).
+
 `InsertBuilder`, `UpdateBuilder`, and `DeleteBuilder` always provide async
 `execute_on(&impl DbConnection) -> Result<u64, DbError>`. This shared write API
 renders using the connection's runtime dialect, works with any feature set, and

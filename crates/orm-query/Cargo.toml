@@ -494,6 +494,10 @@ name = "pgvector_postgres_test"
 path = "tests/pgvector_postgres_test.rs"
 required-features = ["postgres"]
 
+[[test]]
+name = "portable_l2_sql_test"
+path = "tests/portable_l2_sql_test.rs"
+
 [lints]
 workspace = true
 

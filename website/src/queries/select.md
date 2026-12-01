@@ -40,6 +40,7 @@ before the bound offset; Postgres and Lance render `OFFSET` alone.
 | `SelectBuilder::new(table)` | Start a select on `table`. `Table::select()` does the same. |
 | `SelectBuilder::from_table(TableRef::aliased(t, a))` | Start a select on `t` under the alias `a` — `FROM "t" AS "a"`. `&str` and `&TableRef` also convert. |
 | `SelectBuilder::raw()` | Start with no `FROM` table — for expression-only selects. |
+| `SelectBuilder::from_l2_top_k(&request, dialect)` | Render a checked L2 request on PostgreSQL, including ascending pgvector distance and a bound `LIMIT`. |
 | `.columns_raw(&["id", "email"])` | Set the column list to these quoted, bare names. These are names, not SQL expressions. |
 | `.columns_typed(&[&users::id, &users::email])` | Same, from typed column references, under bare names. |
 | `.columns_qualified(&[&users::id, &u.column(&users::id)])` | Same, qualified by table or alias — what a joined query needs. |
@@ -146,6 +147,18 @@ are enabled; `CURRENT` follows the compile-time feature choice. The
 cover parameter order, identifier escaping, and the pinned Lance SQL matrix.
 
 ## Executing
+
+For PostgreSQL vector search, build a checked `L2TopK<N>` request, pass the
+connection's dialect to `SelectBuilder::from_l2_top_k`, then call
+`fetch_all_on(&conn)`. The result includes projected fields followed by a
+`f64` field named `distance`; derive `FromRow` for that row shape and pass each
+decoded distance through `L2Hit::new` before exposing it. A table without an
+ANN index still returns exact nearest rows. A projected source column named
+`distance` is refused because it would collide with the result field. SQLite
+and Lance renderers are pending; the constructor returns a typed dialect error
+for them. Filtered top-k ranking is separate follow-up work. The
+[portable L2 top-k scenario](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/portable-l2-top-k.md)
+shows the required database extension, table declaration, and Rust row type.
 
 Use async `fetch_all_on`, `fetch_one_on`, or `fetch_optional_on` with a
 `DbConnection`. The connection chooses both SQL dialect and row decoder, so one

@@ -16,6 +16,7 @@ pub mod relational;
 mod row_limit;
 mod source;
 mod statement;
+mod vector_top_k;
 
 use crate::where_clause::cfg_single_backend;
 

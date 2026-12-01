@@ -6,13 +6,16 @@
 #[path = "fixtures/pgvector_schema.rs"]
 pub mod schema;
 
+use toolu_orm_connection::{DbConnection, PgConfig, PgDatabase};
 use toolu_orm_core::dialect::Dialect;
 use toolu_orm_core::expr::OrderBy;
 use toolu_orm_core::pgvector::PgVectorOps;
+use toolu_orm_core::value::Value;
+use toolu_orm_core::vector::{L2Hit, L2TopK};
 use toolu_orm_macros::FromRow;
 use toolu_orm_query::select::SelectBuilder;
 
-use schema::{EMBEDDING, SEED};
+use schema::{EMBEDDING, ID, SEED};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -140,5 +143,49 @@ async fn cosine_and_neg_inner_product_run_on_live_server() -> TestResult {
   // `<#>` is negative IP so ASC picks the largest IP first.
   let nearest = hits.first().ok_or("expected a neg-IP hit")?;
   assert_eq!(nearest.id, "far");
+  Ok(())
+}
+
+#[tokio::test]
+async fn portable_l2_top_k_reads_unindexed_nearest_hits_through_shared_connection() -> TestResult {
+  let db = PgDatabase::init(&PgConfig::for_test("toolu")).await?;
+  let conn = db.connect().await?;
+  conn
+    .execute_batch(
+      "BEGIN; SELECT pg_advisory_xact_lock(hashtext('toolu-orm:install-vector')); \
+       CREATE EXTENSION IF NOT EXISTS vector; COMMIT; \
+       DROP SCHEMA IF EXISTS q_pgvec_portable CASCADE; CREATE SCHEMA q_pgvec_portable; \
+       SET search_path TO q_pgvec_portable, public; \
+       CREATE TABLE items (id TEXT PRIMARY KEY, embedding vector(3) NOT NULL)",
+    )
+    .await?;
+  for (id, embedding) in SEED {
+    conn
+      .execute_sql(
+        "INSERT INTO items (id, embedding) VALUES ($1, CAST($2 AS text)::vector)",
+        vec![
+          Value::Text((*id).to_owned()),
+          Value::Text((*embedding).to_owned()),
+        ],
+      )
+      .await?;
+  }
+
+  let request = L2TopK::<3>::new(EMBEDDING, &[0.0, 0.0, 0.0], 2, &[&ID])?;
+  let rows: Vec<ScoredHit> = SelectBuilder::from_l2_top_k(&request, conn.dialect())?
+    .fetch_all_on(&conn)
+    .await?;
+  let hits = rows
+    .into_iter()
+    .map(|row| L2Hit::new(Hit { id: row.id }, row.distance))
+    .collect::<Result<Vec<_>, _>>()?;
+  assert_eq!(hits.len(), 2);
+  assert_eq!(
+    hits.first().ok_or("missing nearest hit")?.row().id,
+    "origin"
+  );
+  assert_eq!(hits.first().ok_or("missing nearest hit")?.distance(), 0.0);
+  assert_eq!(hits.get(1).ok_or("missing second hit")?.row().id, "near");
+  assert_eq!(hits.get(1).ok_or("missing second hit")?.distance(), 1.0);
   Ok(())
 }
