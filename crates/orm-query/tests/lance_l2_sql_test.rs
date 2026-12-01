@@ -47,6 +47,39 @@ fn exact_search_renders_array_text_limit_and_distance() -> TestResult {
 }
 
 #[test]
+fn negative_query_vector_is_inlined_as_array_text() -> TestResult {
+  let embedding = Column::<Vector>::new("data.main.items", "embedding");
+  let id = Column::<Integer>::new("data.main.items", "id");
+  let request = L2TopK::<2>::new(embedding, &[-1.5_f32, 2.5_f32], 2, &[&id])?;
+  let sql = render(&request)?;
+  assert_eq!(
+    sql,
+    concat!(
+      r#"SELECT "id", "_distance" AS "distance" FROM "#,
+      r#"lance_vector_search('data.main.items', 'embedding', [-1.5,2.5]::FLOAT[2], "#,
+      r#"k = 2, use_index = false) ORDER BY "_distance" ASC"#
+    )
+  );
+  Ok(())
+}
+
+#[test]
+fn malformed_lists_are_refused_and_signed_numbers_are_kept() {
+  for literal in ["[1,,2]", "[,1]", "[1,]", "[]", "[1';drop]"] {
+    assert!(
+      !toolu_orm_query::select::is_numeric_list(literal),
+      "{literal}"
+    );
+  }
+  for literal in ["[-1.5,2.5]", "[-0,1]", "[1.5e-10]", "[0,0]"] {
+    assert!(
+      toolu_orm_query::select::is_numeric_list(literal),
+      "{literal}"
+    );
+  }
+}
+
+#[test]
 fn quoted_dataset_is_escaped_and_distance_projection_is_refused() -> TestResult {
   let sql = render(&projected("a'b", "id")?)?;
   assert!(sql.contains("'a''b'"));

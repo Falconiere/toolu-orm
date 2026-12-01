@@ -27,5 +27,5 @@ cfg_single_backend! {
 
 pub use builder::SelectBuilder;
 pub use cte::Cte;
-pub use lance_top_k::lance_l2_top_k_sql;
+pub use lance_top_k::{is_numeric_list, lance_l2_top_k_sql};
 pub use relational::{RelationColumn, RelationConfig, RelationalSelectBuilder};

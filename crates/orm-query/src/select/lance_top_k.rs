@@ -55,17 +55,69 @@ fn conflicts_with_distance(name: &str) -> bool {
   name.eq_ignore_ascii_case("distance") || name.eq_ignore_ascii_case("_distance")
 }
 
-fn is_numeric_list(literal: &str) -> bool {
+/// True when `literal` is a bracketed list of numbers safe to inline.
+///
+/// Commas must sit between numbers. Empty slots such as `[1,,2]`, `[,1]` and
+/// `[1,]` are false, and so is any token that is not one decimal or scientific
+/// number.
+#[must_use]
+pub fn is_numeric_list(literal: &str) -> bool {
   let Some(inner) = literal
     .strip_prefix('[')
     .and_then(|rest| rest.strip_suffix(']'))
   else {
     return false;
   };
-  !inner.is_empty()
-    && inner
-      .chars()
-      .all(|character| matches!(character, '0'..='9' | '.' | '-' | '+' | 'e' | 'E' | ','))
+  if inner.is_empty() {
+    return false;
+  }
+  inner.split(',').all(is_number_token)
+}
+
+fn is_number_token(token: &str) -> bool {
+  let token = token.trim();
+  let unsigned = token
+    .strip_prefix('+')
+    .or(token.strip_prefix('-'))
+    .unwrap_or(token);
+  !unsigned.is_empty() && is_unsigned_number(unsigned)
+}
+
+fn is_unsigned_number(token: &str) -> bool {
+  let (mantissa, exponent) = token
+    .split_once('e')
+    .or_else(|| token.split_once('E'))
+    .map_or((token, None), |(mantissa, exponent)| {
+      (mantissa, Some(exponent))
+    });
+  is_decimal(mantissa) && exponent.is_none_or(is_exponent)
+}
+
+fn is_decimal(token: &str) -> bool {
+  let mut parts = token.split('.');
+  let Some(whole) = parts.next() else {
+    return false;
+  };
+  let fraction = parts.next();
+  if parts.next().is_some() {
+    return false;
+  }
+  match fraction {
+    None => is_digits(whole),
+    Some(fraction) => is_digits(whole) && is_digits(fraction),
+  }
+}
+
+fn is_exponent(token: &str) -> bool {
+  let digits = token
+    .strip_prefix('+')
+    .or(token.strip_prefix('-'))
+    .unwrap_or(token);
+  is_digits(digits)
+}
+
+fn is_digits(token: &str) -> bool {
+  !token.is_empty() && token.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn sql_string(value: &str) -> String {

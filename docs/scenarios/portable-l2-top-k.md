@@ -125,5 +125,7 @@ Existing `PgVectorOps` and `SelectBuilder::knn` remain available.
 | rusqlite-only | vec0_sqlite_vec_live_test | portable_top_k_returns_nearest_ids_and_decoded_distances |
 | rusqlite-only | vec0_missing_extension_test | portable_top_k_reports_missing_sqlite_vec |
 | default | lance_l2_sql_test | exact_search_renders_array_text_limit_and_distance |
+| default | lance_l2_sql_test | negative_query_vector_is_inlined_as_array_text |
+| default | lance_l2_sql_test | malformed_lists_are_refused_and_signed_numbers_are_kept |
 | default | lance_l2_sql_test | quoted_dataset_is_escaped_and_distance_projection_is_refused |
 | lancedb-smoke | lance_l2_search_test | unindexed_top_k_returns_nearest_ids_and_distances |
