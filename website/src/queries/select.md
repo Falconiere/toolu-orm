@@ -92,7 +92,8 @@ let q = UsersTable::select()
 
 Aggregates include `count_star`, `count`, `count_distinct`, `sum`, `min`, `max`
 and `avg`. Repeat an aggregate in `HAVING` instead of its output alias for
-Postgres compatibility. See the
+Postgres compatibility. Grouped reads with bound `HAVING` also run through
+`fetch_all_on` on an attached Lance session. See the
 [grouping scenarios](https://github.com/Falconiere/toolu-orm/blob/main/docs/scenarios/distinct-and-grouping.md)
 for NULL results and driver-specific aggregate types.
 
