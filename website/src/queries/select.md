@@ -102,7 +102,8 @@ for NULL results and driver-specific aggregate types.
 `Cte::new(name, query)` and `.with(cte)` add a `WITH` member. A CTE can declare
 `.columns(&[...])` and `.recursive()`. `.union(other)` deduplicates whole rows;
 `.union_all(other)` keeps duplicates. A recursive query must terminate: `UNION`
-only stops revisiting rows whose entire projection is unchanged.
+only stops revisiting rows whose entire projection is unchanged. Both set
+operations also run on an attached Lance namespace through `fetch_all_on`.
 
 ```rust
 use toolu_orm_query::select::Cte;

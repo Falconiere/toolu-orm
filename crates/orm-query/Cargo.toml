@@ -566,6 +566,11 @@ path = "tests/lance_grouping_test.rs"
 required-features = ["lancedb"]
 
 [[test]]
+name = "lance_union_test"
+path = "tests/lance_union_test.rs"
+required-features = ["lancedb"]
+
+[[test]]
 name = "postgres_merge_test"
 path = "tests/postgres_merge_test.rs"
 required-features = ["postgres"]
